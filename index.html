@@ -1,0 +1,2844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="color-scheme" content="dark light">
+<title>Ready — Disaster Preparedness</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="description" content="Local-first, offline-capable disaster preparedness. All data stays on your device. Free. Open.">
+<meta name="description" lang="es" content="Preparación para desastres local y sin conexión. Todos los datos se quedan en tu dispositivo. Gratis. Libre.">
+<style>
+/* ---------- Reset + tokens ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --bg:#0b0f14;
+  --bg-2:#0f141b;
+  --bg-3:#151c25;
+  --border:#1e2834;
+  --border-2:#263241;
+  --text:#e6edf3;
+  --text-dim:#8b99ab;
+  --text-mute:#5f6c7d;
+  --accent:#f97316;
+  --accent-2:#dc2626;
+  --ok:#22c55e;
+  --warn:#eab308;
+  --danger:#ef4444;
+  --info:#3b82f6;
+  --radius:14px;
+  --radius-sm:8px;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#fafaf9;--bg-2:#f4f4f3;--bg-3:#ebebe9;
+    --border:#d6d3d1;--border-2:#a8a29e;
+    --text:#1c1917;--text-dim:#57534e;--text-mute:#78716c;
+  }
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--accent);color:#fff}
+
+/* ---------- Layout ---------- */
+.app{display:grid;grid-template-rows:auto 1fr auto;min-height:100dvh}
+header.top{
+  position:sticky;top:0;z-index:10;
+  background:color-mix(in oklab,var(--bg) 92%,transparent);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+.brand-mark{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;
+  box-shadow:0 2px 8px rgba(249,115,22,.35);
+}
+.brand small{color:var(--text-dim);font-weight:500;margin-left:6px}
+.readiness-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg-3);border:1px solid var(--border);
+  padding:6px 10px;border-radius:999px;font-size:13px;color:var(--text-dim);
+  cursor:pointer;
+}
+.readiness-pill b{color:var(--text)}
+.ring{position:relative;width:22px;height:22px}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3}
+.ring .bg{stroke:var(--border-2)}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .4s ease}
+
+main{padding:16px;max-width:880px;margin:0 auto;width:100%}
+nav.tabs{
+  display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  padding:6px 2px 10px;margin:0 -16px;padding-left:16px;padding-right:16px;
+  scroll-padding:16px;
+}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{
+  flex:0 0 auto;
+  background:var(--bg-3);border:1px solid var(--border);color:var(--text-dim);
+  padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500;
+  transition:all .15s ease;
+}
+nav.tabs button:hover{border-color:var(--border-2);color:var(--text)}
+nav.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+footer.bot{
+  border-top:1px solid var(--border);padding:14px 16px;text-align:center;
+  color:var(--text-mute);font-size:12px;
+}
+footer.bot .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+footer.bot a{color:var(--text-dim)}
+
+/* ---------- Cards + common ---------- */
+.card{
+  background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;
+}
+.card h2{margin:0 0 4px;font-size:18px;letter-spacing:-.2px}
+.card h3{margin:18px 0 8px;font-size:15px;color:var(--text)}
+.card p.sub{color:var(--text-dim);margin:0 0 14px;font-size:14px;line-height:1.55}
+.card p{line-height:1.6}
+.hero{
+  background:linear-gradient(180deg,#12161d,#0d1117);
+  border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;margin-bottom:14px;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:-40% -20% auto auto;width:60%;height:140%;
+  background:radial-gradient(ellipse at center,rgba(249,115,22,.22),transparent 60%);
+  pointer-events:none;
+}
+.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--text-dim);line-height:1.55;font-size:15px;max-width:60ch}
+
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--bg-3);border:1px solid var(--border);color:var(--text);
+  padding:9px 14px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;
+  transition:all .12s ease;
+}
+.btn:hover{border-color:var(--border-2);background:var(--bg-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{background:#ea660c;border-color:#ea660c}
+.btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn.danger:hover{background:color-mix(in oklab,var(--danger) 15%,transparent)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.grid{display:grid;gap:12px}
+.grid-2{grid-template-columns:1fr 1fr}
+@media (max-width:600px){.grid-2{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--text-dim);font-weight:500}
+.field input,.field select,.field textarea{
+  background:var(--bg-3);border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;color:var(--text);outline:none;
+  transition:border-color .12s ease;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:80px;font-family:inherit}
+.field .hint{font-size:12px;color:var(--text-mute)}
+
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;cursor:pointer;user-select:none;transition:background .1s ease}
+.check:hover{background:var(--bg-3)}
+.check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.check .lbl{flex:1;line-height:1.5}
+.check .lbl small{display:block;color:var(--text-dim);font-size:12px;margin-top:2px}
+.check.done .lbl{color:var(--text-dim);text-decoration:line-through}
+
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--bg-3);border:1px solid var(--border);
+  padding:5px 10px;border-radius:999px;font-size:12px;color:var(--text-dim);
+  cursor:pointer;
+}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+.stat{
+  background:var(--bg-3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;
+}
+.stat .k{font-size:12px;color:var(--text-dim)}
+.stat .v{font-size:22px;font-weight:700;margin-top:2px}
+.stat .u{font-size:12px;color:var(--text-mute);margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+
+.alert{
+  border-radius:10px;padding:12px 14px;margin:10px 0;
+  display:flex;gap:10px;align-items:flex-start;
+  background:color-mix(in oklab,var(--info) 10%,var(--bg-2));
+  border:1px solid color-mix(in oklab,var(--info) 35%,var(--border));
+  font-size:14px;line-height:1.5;
+}
+.alert.warn{background:color-mix(in oklab,var(--warn) 10%,var(--bg-2));border-color:color-mix(in oklab,var(--warn) 40%,var(--border))}
+.alert.danger{background:color-mix(in oklab,var(--danger) 10%,var(--bg-2));border-color:color-mix(in oklab,var(--danger) 40%,var(--border))}
+.alert.ok{background:color-mix(in oklab,var(--ok) 10%,var(--bg-2));border-color:color-mix(in oklab,var(--ok) 40%,var(--border))}
+.alert .i{font-size:16px;flex:0 0 auto}
+
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:10px 0;border-bottom:1px solid var(--border)}
+.list li:last-child{border-bottom:0}
+.kbd{
+  font-family:var(--mono);font-size:11px;background:var(--bg-3);
+  border:1px solid var(--border);padding:1px 6px;border-radius:4px;
+}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--bg-3);border:1px solid var(--border);color:var(--text-dim);margin-left:6px;vertical-align:middle}
+.tag.req{color:var(--danger);border-color:color-mix(in oklab,var(--danger) 40%,var(--border))}
+
+details.acc{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg-3)}
+details.acc summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"＋";color:var(--text-dim);font-weight:400}
+details.acc[open] summary::after{content:"−"}
+details.acc .body{padding:0 14px 14px;line-height:1.6}
+details.acc .body h4{margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim)}
+details.acc .body ul{margin:4px 0 10px;padding-left:20px}
+details.acc .body ul li{margin:3px 0;line-height:1.55}
+details.acc .body .phase{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:12px 0}
+details.acc .body .phase.during{border-color:var(--danger)}
+details.acc .body .phase.after{border-color:var(--ok)}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  display:none;z-index:100;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop.on{display:flex}
+.modal{
+  background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);
+  max-width:520px;width:100%;max-height:90dvh;overflow:auto;padding:22px;box-shadow:var(--shadow);
+}
+.modal h3{margin:0 0 10px}
+.modal .btns{justify-content:flex-end}
+
+.wallet{
+  background:linear-gradient(135deg,#1f2937,#0f172a);
+  border:1px solid var(--border-2);border-radius:14px;padding:16px;
+  color:#fff;max-width:420px;position:relative;overflow:hidden;
+}
+.wallet::before{
+  content:"";position:absolute;inset:auto -30% -40% auto;width:80%;height:120%;
+  background:radial-gradient(ellipse,rgba(249,115,22,.25),transparent 65%);
+}
+.wallet .title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;opacity:.65}
+.wallet .name{font-size:20px;font-weight:700;margin:4px 0 10px}
+.wallet table{width:100%;font-size:13px;position:relative}
+.wallet td{padding:3px 0;vertical-align:top}
+.wallet td:first-child{opacity:.65;width:36%}
+
+.readiness-bar{
+  height:8px;background:var(--bg-3);border-radius:999px;overflow:hidden;margin:8px 0 2px;
+}
+.readiness-bar .fill{height:100%;background:linear-gradient(90deg,var(--danger),var(--warn),var(--ok));transition:width .5s ease}
+
+.sos{
+  display:block;width:100%;padding:16px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--danger),#991b1b);color:#fff;font-weight:700;font-size:16px;
+  border:none;cursor:pointer;text-align:center;margin-top:10px;box-shadow:0 4px 14px rgba(239,68,68,.3);
+}
+.sos:hover{filter:brightness(1.1)}
+
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+.person-row,.pet-row,.contact-row,.doc-row{
+  display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:var(--bg-3);
+  border:1px solid var(--border);margin-bottom:8px;
+}
+.person-row .info,.pet-row .info,.contact-row .info,.doc-row .info{flex:1;min-width:0}
+.person-row .info b,.pet-row .info b,.contact-row .info b,.doc-row .info b{display:block}
+.person-row .info small,.pet-row .info small,.contact-row .info small,.doc-row .info small{color:var(--text-dim);font-size:12px}
+
+.seg{
+  display:inline-flex;background:var(--bg-3);border:1px solid var(--border);border-radius:10px;padding:2px;gap:2px;
+}
+.seg button{
+  background:transparent;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text-dim);
+}
+.seg button.on{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+/* ---------- Print ---------- */
+/* Printing is triggered via a dedicated printable overlay (#print-root) that we
+   assemble on demand, then print, then tear down. This way the print output is
+   always a complete "Family Emergency Plan" regardless of which tab is active. */
+#print-root{display:none}
+@media print{
+  @page { margin: 14mm; size: letter; }
+  header.top, footer.bot, nav.tabs, main > #view, .modal-backdrop, .toast { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  #print-root { display: block; color: #000; font: 11pt/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  #print-root h1 { font-size: 22pt; margin: 0 0 4pt; }
+  #print-root h2 { font-size: 14pt; margin: 16pt 0 4pt; border-bottom: 1pt solid #000; padding-bottom: 3pt; }
+  #print-root h3 { font-size: 12pt; margin: 10pt 0 3pt; }
+  #print-root p, #print-root li { font-size: 10.5pt; }
+  #print-root .muted { color: #555; font-size: 9pt; }
+  #print-root .row { display: flex; gap: 14pt; flex-wrap: wrap; }
+  #print-root .col { flex: 1 1 45%; min-width: 220pt; }
+  #print-root table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  #print-root table td, #print-root table th { padding: 3pt 6pt; border: 0.5pt solid #000; vertical-align: top; text-align: left; }
+  #print-root .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  #print-root .pcard { border: 1pt solid #000; padding: 10pt; break-inside: avoid; page-break-inside: avoid; }
+  #print-root .pcard .pname { font-size: 12pt; font-weight: 700; margin-bottom: 4pt; }
+  #print-root .pcard .prow { display: flex; font-size: 9.5pt; margin: 1pt 0; }
+  #print-root .pcard .prow b { width: 32%; font-weight: 400; color: #555; }
+  #print-root .break { page-break-before: always; }
+  #print-root ul { padding-left: 18pt; margin: 4pt 0; }
+  #print-root ol { padding-left: 18pt; margin: 4pt 0; }
+  #print-root .header { border-bottom: 2pt solid #000; padding-bottom: 6pt; margin-bottom: 10pt; }
+  #print-root .header .sub { color: #555; font-size: 10pt; margin-top: 2pt; }
+  #print-root .box { border: 1pt solid #000; padding: 8pt; margin: 6pt 0; break-inside: avoid; page-break-inside: avoid; }
+}
+
+/* ---------- Tiny animations ---------- */
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.view{animation:fadeIn .25s ease}
+
+/* Language toggle */
+.lang-toggle{
+  background:var(--bg-3);border:1px solid var(--border);border-radius:999px;
+  padding:3px;display:flex;gap:2px;margin-right:6px;
+}
+.lang-toggle button{
+  background:transparent;border:none;padding:4px 9px;border-radius:999px;
+  cursor:pointer;font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.3px;
+}
+.lang-toggle button.on{background:var(--accent);color:#fff}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:var(--bg-3);border:1px solid var(--border-2);color:var(--text);
+  padding:10px 16px;border-radius:10px;font-size:13px;z-index:200;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">R</div>
+      Ready <small id="online-status">offline-ready</small>
+    </div>
+    <div style="display:flex;align-items:center;gap:0">
+      <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language">
+        <button data-lang="en" id="lang-en">EN</button>
+        <button data-lang="es" id="lang-es">ES</button>
+      </div>
+      <button class="readiness-pill" id="install-btn" title="Install Ready to your home screen" style="display:none;margin-right:6px">
+        <span>⇩</span><span id="install-text">Install</span>
+      </button>
+      <button class="readiness-pill" id="readiness-pill" title="Your readiness score">
+        <span class="ring"><svg width="22" height="22"><circle class="bg" cx="11" cy="11" r="9"/><circle class="fg" id="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="0 100"/></svg></span>
+        <span><b id="readiness-val">0</b><span id="readiness-suffix">% ready</span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="view" class="view"></div>
+  </main>
+
+  <footer class="bot">
+    <div class="row">
+      <a href="#" data-nav="about">About</a>
+      <a href="#" data-nav="resources">Resources</a>
+      <a href="#" data-nav="privacy">Privacy</a>
+      <a href="#" id="export-btn">Export data</a>
+      <a href="#" id="import-btn">Import</a>
+      <a href="#" id="print-btn">Print plan</a>
+    </div>
+    <div>Ready is free, open, and works offline. Not a substitute for official alerts. In a real emergency, call local emergency services.</div>
+  </footer>
+</div>
+
+<div id="print-root" aria-hidden="true"></div>
+
+<div class="modal-backdrop" id="modal-back">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Ready — single-file offline PWA
+   No dependencies. No network required after first load.
+   All data stored in localStorage (+ encrypted blob for vault).
+   ============================================================ */
+
+/* ---------- State ---------- */
+const STORAGE_KEY = 'ready.state.v1';
+
+const defaultState = {
+  profile: {
+    household: [],
+    pets: [],
+    location: { type: '', region: '', floor: '', notes: '' },
+    hazards: [],
+  },
+  plan: {
+    outOfArea: { name: '', phone: '', email: '' },
+    localMeet: '',
+    regionalMeet: '',
+    notes: '',
+  },
+  kit: { checked: {}, custom: [] },
+  goBag: { checked: {}, custom: [] },
+  docs: { items: [] }, // {id,label} — labels only, content encrypted separately
+  vault: null, // {salt, iv, ct} base64
+  completedAt: {},
+  meta: { created: Date.now(), version: 1 },
+};
+
+let state = load();
+
+/* ---------- i18n ---------- */
+const LS_LANG = 'ready.lang';
+let LANG = localStorage.getItem(LS_LANG);
+if (LANG !== 'en' && LANG !== 'es') {
+  LANG = (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en';
+}
+document.documentElement.lang = LANG;
+/** Inline translator: t('hello','hola') */
+function t(en, es){ return LANG === 'es' ? (es ?? en) : en }
+/** Object picker: given {en,es} return the active language's value */
+function pick(obj){ if (obj == null) return ''; return obj[LANG] ?? obj.en ?? '' }
+function setLang(lang){
+  if (lang !== 'en' && lang !== 'es') return;
+  LANG = lang;
+  localStorage.setItem(LS_LANG, lang);
+  document.documentElement.lang = lang;
+  updateChrome();
+  renderTabs(currentTab);
+  nav(currentTab);
+}
+function updateChrome(){
+  document.title = t('Ready — Disaster Preparedness','Ready — Preparación para desastres');
+  setOnlineUI();
+  const rp = document.getElementById('readiness-suffix');
+  if (rp) rp.textContent = t('% ready','% listo');
+  const it = document.getElementById('install-text');
+  if (it) it.textContent = t('Install','Instalar');
+  const ib = document.getElementById('install-btn');
+  if (ib) ib.title = t('Install Ready to your home screen','Instalar Ready en la pantalla de inicio');
+  const rpill = document.getElementById('readiness-pill');
+  if (rpill) rpill.title = t('Your readiness score','Tu puntuación de preparación');
+  // Footer
+  const fa = document.querySelectorAll('footer.bot .row a');
+  if (fa.length >= 6) {
+    fa[0].textContent = t('About','Acerca de');
+    fa[1].textContent = t('Resources','Recursos');
+    fa[2].textContent = t('Privacy','Privacidad');
+    fa[3].textContent = t('Export data','Exportar datos');
+    fa[4].textContent = t('Import','Importar');
+    fa[5].textContent = t('Print plan','Imprimir plan');
+  }
+  const fdesc = document.querySelector('footer.bot .row + div');
+  if (fdesc) fdesc.textContent = t(
+    'Ready is free, open, and works offline. Not a substitute for official alerts. In a real emergency, call local emergency services.',
+    'Ready es gratis, libre y funciona sin conexión. No reemplaza las alertas oficiales. En una emergencia real, llame a los servicios de emergencia locales.'
+  );
+  // Lang toggle active state
+  document.querySelectorAll('#lang-toggle button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    const s = JSON.parse(raw);
+    return deepMerge(structuredClone(defaultState), s);
+  } catch(e) {
+    return structuredClone(defaultState);
+  }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateReadiness();
+}
+function deepMerge(a,b){
+  if (Array.isArray(b)) return b;
+  if (b && typeof b === 'object') {
+    for (const k of Object.keys(b)) a[k] = deepMerge(a[k] ?? (Array.isArray(b[k]) ? [] : typeof b[k]==='object' ? {} : b[k]), b[k]);
+    return a;
+  }
+  return b !== undefined ? b : a;
+}
+const uid = () => Math.random().toString(36).slice(2,10);
+
+/* ---------- Online status ---------- */
+const onlineEl = document.getElementById('online-status');
+function setOnlineUI(){
+  onlineEl.textContent = navigator.onLine
+    ? t('online • offline-ready','en línea • listo sin conexión')
+    : t('offline','sin conexión');
+}
+addEventListener('online', setOnlineUI);
+addEventListener('offline', setOnlineUI);
+setOnlineUI();
+
+/* ---------- Hazards dictionary ---------- */
+const HAZARDS = [
+  { id:'earthquake', icon:'🌍', en:'Earthquake',        es:'Terremoto' },
+  { id:'wildfire',   icon:'🔥', en:'Wildfire',          es:'Incendio forestal' },
+  { id:'flood',      icon:'🌊', en:'Flood',             es:'Inundación' },
+  { id:'hurricane',  icon:'🌀', en:'Hurricane',         es:'Huracán' },
+  { id:'tornado',    icon:'🌪️', en:'Tornado',           es:'Tornado' },
+  { id:'winter',     icon:'❄️', en:'Winter storm',      es:'Tormenta invernal' },
+  { id:'blackout',   icon:'🔌', en:'Power outage',      es:'Apagón' },
+  { id:'pandemic',   icon:'🦠', en:'Pandemic',          es:'Pandemia' },
+  { id:'heat',       icon:'☀️', en:'Extreme heat',      es:'Calor extremo' },
+  { id:'chemical',   icon:'☣️', en:'HazMat / chemical', es:'Químico / materiales peligrosos' },
+  { id:'active',     icon:'🛡️', en:'Active threat',     es:'Amenaza activa' },
+];
+
+/* ---------- Readiness score ---------- */
+/* Score is 0-100 based on completing key preparedness milestones. */
+const MILESTONES = [
+  { id:'profile',   weight:10, test:() => state.profile.household.length > 0 },
+  { id:'hazards',   weight:5,  test:() => state.profile.hazards.length > 0 },
+  { id:'location',  weight:5,  test:() => !!state.profile.location.type },
+  { id:'contact',   weight:10, test:() => !!state.plan.outOfArea.phone },
+  { id:'meet',      weight:5,  test:() => !!state.plan.localMeet && !!state.plan.regionalMeet },
+  { id:'water',     weight:10, test:() => kitChecked('water-3day') },
+  { id:'food',      weight:10, test:() => kitChecked('food-3day') },
+  { id:'radio',     weight:5,  test:() => kitChecked('radio') },
+  { id:'flash',     weight:5,  test:() => kitChecked('flashlight') },
+  { id:'firstaid',  weight:8,  test:() => kitChecked('firstaid') },
+  { id:'meds',      weight:5,  test:() => kitChecked('meds') },
+  { id:'docs-copy', weight:5,  test:() => state.docs.items.length >= 3 },
+  { id:'gobag',     weight:10, test:() => goBagCount() >= 8 },
+  { id:'cash',      weight:4,  test:() => kitChecked('cash') },
+  { id:'tools',     weight:3,  test:() => kitChecked('tools') },
+];
+function kitChecked(id){ return !!state.kit.checked[id] }
+function goBagCount(){ return Object.values(state.goBag.checked).filter(Boolean).length }
+
+function computeReadiness(){
+  const total = MILESTONES.reduce((s,m)=>s+m.weight,0);
+  const got = MILESTONES.reduce((s,m)=>s+(m.test()?m.weight:0),0);
+  return Math.round(got*100/total);
+}
+function updateReadiness(){
+  const v = computeReadiness();
+  document.getElementById('readiness-val').textContent = v;
+  const c = 2*Math.PI*9;
+  document.getElementById('ring-fg').setAttribute('stroke-dasharray', `${(v/100)*c} ${c}`);
+}
+
+/* ---------- Toast + modal ---------- */
+const toastEl = document.getElementById('toast');
+let toastT;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>toastEl.classList.remove('on'), 2200);
+}
+const modalBack = document.getElementById('modal-back');
+const modalEl = document.getElementById('modal');
+function modal(html, onOpen){
+  modalEl.innerHTML = html;
+  modalBack.classList.add('on');
+  if (onOpen) onOpen(modalEl);
+}
+function closeModal(){ modalBack.classList.remove('on') }
+modalBack.addEventListener('click', (e)=>{ if (e.target === modalBack) closeModal() });
+addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeModal() });
+
+/* ---------- Router ---------- */
+const TABS = [
+  { id:'home',      en:'Home',       es:'Inicio' },
+  { id:'profile',   en:'Household',  es:'Hogar' },
+  { id:'kit',       en:'Supplies',   es:'Suministros' },
+  { id:'plan',      en:'Plan',       es:'Plan' },
+  { id:'vault',     en:'Documents',  es:'Documentos' },
+  { id:'gobag',     en:'Go-bag',     es:'Mochila' },
+  { id:'scenarios', en:'Scenarios',  es:'Escenarios' },
+  { id:'firstaid',  en:'First aid',  es:'Primeros auxilios' },
+  { id:'resources', en:'Resources',  es:'Recursos' },
+];
+
+const tabsEl = document.getElementById('tabs');
+function renderTabs(active){
+  tabsEl.innerHTML = '';
+  TABS.forEach(tab => {
+    const b = document.createElement('button');
+    b.textContent = pick(tab);
+    if (tab.id === active) b.classList.add('active');
+    b.onclick = () => nav(tab.id);
+    tabsEl.appendChild(b);
+  });
+}
+let currentTab = 'home';
+function nav(id){
+  currentTab = id;
+  renderTabs(id);
+  const view = document.getElementById('view');
+  view.classList.remove('view'); void view.offsetWidth; view.classList.add('view');
+  view.innerHTML = '';
+  (VIEWS[id] || VIEWS.home)(view);
+  scrollTo({top:0,behavior:'instant'});
+}
+document.addEventListener('click', (e)=>{
+  const t = e.target.closest('[data-nav]');
+  if (t) { e.preventDefault(); nav(t.getAttribute('data-nav')); }
+});
+
+/* ---------- Views ---------- */
+const VIEWS = {};
+
+/* ========== HOME ========== */
+VIEWS.home = (root) => {
+  const v = computeReadiness();
+  const status =
+    v < 25 ? {t:t('Get started','Empezar'), color:'var(--danger)', msg:t('You have almost no preparation in place. Start with your household and a basic kit. This takes an hour.','Aún no tiene casi nada preparado. Empiece por su hogar y un kit básico. Esto toma una hora.')}
+    : v < 50 ? {t:t('Building','En construcción'), color:'var(--warn)', msg:t('You have the basics. Keep going. Focus on water, food, and a communication plan.','Ya tiene lo básico. Siga adelante. Enfóquese en agua, comida y un plan de comunicación.')}
+    : v < 80 ? {t:t('Prepared','Preparado'), color:'var(--info)', msg:t('Good work. Round out your kit and make sure everyone in the household knows the plan.','Buen trabajo. Complete su kit y asegúrese de que toda la familia conozca el plan.')}
+    : {t:t('Ready','Listo'), color:'var(--ok)', msg:t('You are genuinely prepared. Review every six months and rotate consumables.','Está genuinamente preparado. Revise cada seis meses y rote los consumibles.')};
+
+  const totalKit = MILESTONES.length;
+  const doneKit = MILESTONES.filter(m=>m.test()).length;
+
+  const STEP_LABELS = {
+    profile:     { en:'Add household members',                to:'profile', es:'Agregar miembros del hogar' },
+    hazards:     { en:'Select your local hazards',            to:'profile', es:'Seleccionar los riesgos de su zona' },
+    location:    { en:'Describe your home',                   to:'profile', es:'Describir su vivienda' },
+    contact:     { en:'Set out-of-area emergency contact',    to:'plan',    es:'Definir un contacto de emergencia fuera del área' },
+    meet:        { en:'Choose meeting points',                to:'plan',    es:'Elegir puntos de reunión' },
+    water:       { en:'Stock 1 gal/person/day × 3 days',      to:'kit',     es:'Reunir 1 gal/persona/día × 3 días de agua' },
+    food:        { en:'Stock 3 days of non-perishable food',  to:'kit',     es:'Reunir 3 días de alimentos no perecederos' },
+    radio:       { en:'Get a NOAA / hand-crank radio',        to:'kit',     es:'Conseguir una radio NOAA / de manivela' },
+    flash:       { en:'Get flashlights + extra batteries',    to:'kit',     es:'Conseguir linternas y baterías' },
+    firstaid:    { en:'Assemble a first-aid kit',             to:'kit',     es:'Armar un botiquín de primeros auxilios' },
+    meds:        { en:'Stock 7-day medication supply',        to:'kit',     es:'Reunir 7 días de medicamentos' },
+    'docs-copy': { en:'Copy key documents to the vault',      to:'vault',   es:'Copiar documentos clave a la bóveda' },
+    gobag:       { en:'Pack your go-bag (8+ items)',          to:'gobag',   es:'Armar su mochila de emergencia (8+ artículos)' },
+    cash:        { en:'Set aside small-bill emergency cash',  to:'kit',     es:'Apartar efectivo de emergencia en billetes pequeños' },
+    tools:       { en:'Add basic tools (wrench, multitool)',  to:'kit',     es:'Agregar herramientas básicas (llave, multiherramienta)' },
+  };
+
+  const nextSteps = MILESTONES.filter(m=>!m.test()).slice(0,4)
+    .map(m => STEP_LABELS[m.id]).filter(Boolean)
+    .map(s => ({ text: pick(s), to: s.to }));
+
+  root.innerHTML = `
+    <section class="hero">
+      <h1>${t('Be prepared. Stay calm. Help others.','Esté preparado. Mantenga la calma. Ayude a los demás.')}</h1>
+      <p>${t('Ready is an offline-first companion that turns guesswork into a plan. Everything lives on this device. Nothing leaves. Work on it a little at a time.','Ready es un compañero que funciona sin conexión y convierte la incertidumbre en un plan. Todo se queda en este dispositivo. Nada sale. Avance poco a poco.')}</p>
+    </section>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+        <div>
+          <h2>${status.t}</h2>
+          <p class="sub">${status.msg}</p>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:34px;font-weight:800;color:${status.color};line-height:1">${v}%</div>
+          <div style="font-size:12px;color:var(--text-dim)">${doneKit} ${t('of','de')} ${totalKit} ${t('milestones','hitos')}</div>
+        </div>
+      </div>
+      <div class="readiness-bar"><div class="fill" style="width:${v}%"></div></div>
+    </div>
+
+    ${nextSteps.length ? `
+    <div class="card">
+      <h2>${t('Next steps','Próximos pasos')}</h2>
+      <p class="sub">${t('The fastest path to readiness from where you are now.','El camino más rápido a la preparación, desde donde está ahora.')}</p>
+      <ul class="list">
+        ${nextSteps.map(s => `
+          <li style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <span>${escapeHtml(s.text)}</span>
+            <button class="btn sm" data-nav="${s.to}">${t('Go','Ir')} →</button>
+          </li>`).join('')}
+      </ul>
+    </div>` : `
+    <div class="alert ok"><div class="i">✓</div><div><b>${t('You are ready.','Está listo.')}</b> ${t('Review your plan every 6 months. Rotate water, check expiration dates, and practice drills with your household.','Revise su plan cada 6 meses. Rote el agua, revise las fechas de caducidad y practique simulacros con su familia.')}</div></div>`}
+
+    <div class="grid grid-2">
+      <div class="card" style="margin-bottom:0">
+        <h3 style="margin-top:0">📋 ${t('Quick actions','Acciones rápidas')}</h3>
+        <div class="btns" style="flex-direction:column;align-items:stretch">
+          <button class="btn" data-nav="gobag">${t('Check go-bag','Revisar mochila')}</button>
+          <button class="btn" data-nav="firstaid">${t('First aid reference','Primeros auxilios')}</button>
+          <button class="btn" data-nav="scenarios">${t('Scenario guides','Guías por escenario')}</button>
+          <button class="btn" id="print-plan-2">${t('Print family plan','Imprimir plan familiar')}</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h3 style="margin-top:0">🚨 ${t('In an emergency','En una emergencia')}</h3>
+        <p style="margin:0;color:var(--text-dim);font-size:13px">${t('Open Ready offline at any time. Call local emergency services first. Then use the plan you already built.','Abra Ready sin conexión cuando sea. Llame primero a los servicios de emergencia locales. Luego use el plan que ya tiene.')}</p>
+        <button class="sos" onclick="location.href='tel:911'">${t('Call 911','Llamar al 911')}</button>
+        <p style="font-size:11px;color:var(--text-mute);margin:8px 0 0">${t('Works on phones. Replace with your local number if outside the US.','Funciona en teléfonos. Reemplace con el número local si está fuera de EE. UU.')}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">${t('Why this matters','Por qué esto importa')}</h3>
+      <p style="color:var(--text-dim);font-size:14px;line-height:1.65">
+        ${t(
+          'Most disasters give little or no warning. Households that have practiced a plan and stocked basic supplies recover faster, experience less trauma, and are better positioned to help neighbors. Preparedness is not fear. It is self-respect, and respect for the people around you.',
+          'La mayoría de los desastres avisan poco o nada. Las familias que han practicado un plan y tienen suministros básicos se recuperan más rápido, sufren menos trauma y están en mejor posición para ayudar a los vecinos. La preparación no es miedo. Es respeto por uno mismo y respeto por los demás.'
+        )}
+      </p>
+    </div>
+  `;
+
+  const p = document.getElementById('print-plan-2');
+  if (p) p.onclick = printPlan;
+};
+
+/* ========== PROFILE ========== */
+VIEWS.profile = (root) => {
+  const p = state.profile;
+
+  const HOME_TYPES = [
+    {en:'House',              es:'Casa'},
+    {en:'Apartment',          es:'Departamento'},
+    {en:'Townhouse / condo',  es:'Casa adosada / condominio'},
+    {en:'Mobile home',        es:'Casa móvil'},
+    {en:'Rural / farm',       es:'Zona rural / granja'},
+    {en:'Other',              es:'Otro'},
+  ];
+
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('Household','Hogar')}</h2>
+      <p class="sub">${t('Add everyone who lives with you. This customizes your water, food, and supply calculations.','Agregue a todas las personas que viven con usted. Esto personaliza los cálculos de agua, alimentos y suministros.')}</p>
+      <div id="people"></div>
+      <button class="btn" id="add-person">+ ${t('Add person','Agregar persona')}</button>
+    </div>
+
+    <div class="card">
+      <h2>${t('Pets','Mascotas')}</h2>
+      <p class="sub">${t('Pets need food, water, carriers, and ID. Add them here so they are part of the plan.','Las mascotas necesitan comida, agua, transportadora e identificación. Agréguelas aquí para que sean parte del plan.')}</p>
+      <div id="pets"></div>
+      <button class="btn" id="add-pet">+ ${t('Add pet','Agregar mascota')}</button>
+    </div>
+
+    <div class="card">
+      <h2>${t('Your home','Su vivienda')}</h2>
+      <div class="grid grid-2">
+        <div class="field">
+          <label>${t('Home type','Tipo de vivienda')}</label>
+          <select id="home-type">
+            <option value="">${t('Select…','Seleccione…')}</option>
+            ${HOME_TYPES.map(h => `<option value="${escapeAttr(h.en)}">${escapeHtml(pick(h))}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>${t('City / region','Ciudad / región')}</label>
+          <input type="text" id="home-region" placeholder="${t('e.g. Portland, OR','p.ej. Ciudad de México')}" />
+        </div>
+        <div class="field">
+          <label>${t('Floor / unit (if applicable)','Piso / unidad (si aplica)')}</label>
+          <input type="text" id="home-floor" placeholder="${t('e.g. 3rd floor','p.ej. 3er piso')}" />
+        </div>
+        <div class="field">
+          <label>${t('Notes','Notas')}</label>
+          <input type="text" id="home-notes" placeholder="${t('Gas shutoff location, etc.','Ubicación de la llave del gas, etc.')}" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>${t('Hazards in your area','Riesgos en su zona')}</h2>
+      <p class="sub">${t('Select the hazards relevant to where you live. This tailors your scenario guides and kit recommendations.','Seleccione los riesgos relevantes en el lugar donde vive. Esto personaliza sus guías por escenario y recomendaciones de kit.')}</p>
+      <div class="chips" id="hazard-chips"></div>
+    </div>
+  `;
+
+  // People list
+  function drawPeople(){
+    const host = document.getElementById('people');
+    host.innerHTML = p.household.length ? '' : `<p style="color:var(--text-mute);font-size:13px;margin:0 0 10px">${t('No one added yet.','Aún no hay nadie agregado.')}</p>`;
+    p.household.forEach(per => {
+      const row = document.createElement('div');
+      row.className = 'person-row';
+      row.innerHTML = `
+        <div class="info">
+          <b>${escapeHtml(per.name || t('Unnamed','Sin nombre'))}</b>
+          <small>${per.age||'—'} ${t('yrs','años')}${per.notes?' · '+escapeHtml(per.notes):''}${per.meds?.length?' · '+t('meds:','med:')+' '+per.meds.length:''}</small>
+        </div>
+        <button class="btn sm" data-edit="${per.id}">${t('Edit','Editar')}</button>
+        <button class="btn sm danger" data-del="${per.id}">${t('Remove','Quitar')}</button>
+      `;
+      host.appendChild(row);
+    });
+    host.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editPerson(b.dataset.edit));
+    host.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+      p.household = p.household.filter(x=>x.id!==b.dataset.del); save(); drawPeople();
+    });
+  }
+  function editPerson(id){
+    const isNew = !id;
+    const person = isNew
+      ? { id: uid(), name:'', age:'', notes:'', meds:[], allergies:'', blood:'' }
+      : p.household.find(x=>x.id===id);
+    modal(`
+      <h3>${isNew?t('Add','Agregar'):t('Edit','Editar')} ${t('person','persona')}</h3>
+      <div class="field"><label>${t('Name','Nombre')}</label><input id="pp-name" value="${escapeAttr(person.name)}" placeholder="${t('e.g. Alex','p.ej. Alex')}"></div>
+      <div class="grid grid-2">
+        <div class="field"><label>${t('Age','Edad')}</label><input id="pp-age" type="number" min="0" max="120" value="${escapeAttr(person.age)}"></div>
+        <div class="field"><label>${t('Blood type (optional)','Tipo de sangre (opcional)')}</label><input id="pp-blood" value="${escapeAttr(person.blood||'')}" placeholder="${t('e.g. O+','p.ej. O+')}"></div>
+      </div>
+      <div class="field"><label>${t('Allergies','Alergias')}</label><input id="pp-allergies" value="${escapeAttr(person.allergies||'')}" placeholder="${t('e.g. penicillin, peanuts','p.ej. penicilina, maní')}"></div>
+      <div class="field"><label>${t('Medications (one per line)','Medicamentos (uno por línea)')}</label><textarea id="pp-meds" placeholder="${t('e.g. Insulin 10u\\nAlbuterol inhaler','p.ej. Insulina 10u\\nInhalador de salbutamol')}">${(person.meds||[]).join('\n')}</textarea></div>
+      <div class="field"><label>${t('Notes (mobility, conditions)','Notas (movilidad, condiciones)')}</label><input id="pp-notes" value="${escapeAttr(person.notes)}" placeholder="${t('e.g. uses CPAP, wheelchair','p.ej. usa CPAP, silla de ruedas')}"></div>
+      <div class="btns">
+        <button class="btn ghost" id="pp-cancel">${t('Cancel','Cancelar')}</button>
+        <button class="btn primary" id="pp-save">${t('Save','Guardar')}</button>
+      </div>
+    `);
+    modalEl.querySelector('#pp-cancel').onclick = closeModal;
+    modalEl.querySelector('#pp-save').onclick = () => {
+      person.name  = modalEl.querySelector('#pp-name').value.trim();
+      person.age   = modalEl.querySelector('#pp-age').value.trim();
+      person.blood = modalEl.querySelector('#pp-blood').value.trim();
+      person.allergies = modalEl.querySelector('#pp-allergies').value.trim();
+      person.meds  = modalEl.querySelector('#pp-meds').value.split('\n').map(s=>s.trim()).filter(Boolean);
+      person.notes = modalEl.querySelector('#pp-notes').value.trim();
+      if (!person.name) { toast(t('Name required','Nombre requerido')); return }
+      if (isNew) p.household.push(person);
+      save(); closeModal(); drawPeople();
+    };
+  }
+
+  // Pets list
+  const SPECIES = [
+    {en:'Dog',es:'Perro'},{en:'Cat',es:'Gato'},{en:'Bird',es:'Ave'},
+    {en:'Rabbit',es:'Conejo'},{en:'Reptile',es:'Reptil'},{en:'Fish',es:'Pez'},
+    {en:'Small mammal',es:'Mamífero pequeño'},{en:'Other',es:'Otro'},
+  ];
+  function drawPets(){
+    const host = document.getElementById('pets');
+    host.innerHTML = p.pets.length ? '' : `<p style="color:var(--text-mute);font-size:13px;margin:0 0 10px">${t('No pets added.','No hay mascotas agregadas.')}</p>`;
+    p.pets.forEach(per => {
+      const speciesDisp = (SPECIES.find(s=>s.en===per.species) && pick(SPECIES.find(s=>s.en===per.species))) || per.species || t('pet','mascota');
+      const row = document.createElement('div');
+      row.className = 'pet-row';
+      row.innerHTML = `
+        <div class="info">
+          <b>${escapeHtml(per.name || t('Unnamed','Sin nombre'))}</b>
+          <small>${escapeHtml(speciesDisp)}${per.weight?' · '+escapeHtml(per.weight)+' lb':''}${per.notes?' · '+escapeHtml(per.notes):''}</small>
+        </div>
+        <button class="btn sm" data-edit="${per.id}">${t('Edit','Editar')}</button>
+        <button class="btn sm danger" data-del="${per.id}">${t('Remove','Quitar')}</button>
+      `;
+      host.appendChild(row);
+    });
+    host.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editPet(b.dataset.edit));
+    host.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+      p.pets = p.pets.filter(x=>x.id!==b.dataset.del); save(); drawPets();
+    });
+  }
+  function editPet(id){
+    const isNew = !id;
+    const pet = isNew ? { id:uid(), name:'', species:'Dog', weight:'', notes:'' } : p.pets.find(x=>x.id===id);
+    modal(`
+      <h3>${isNew?t('Add','Agregar'):t('Edit','Editar')} ${t('pet','mascota')}</h3>
+      <div class="field"><label>${t('Name','Nombre')}</label><input id="pet-name" value="${escapeAttr(pet.name)}"></div>
+      <div class="grid grid-2">
+        <div class="field">
+          <label>${t('Species','Especie')}</label>
+          <select id="pet-species">
+            ${SPECIES.map(s=>`<option value="${escapeAttr(s.en)}"${pet.species===s.en?' selected':''}>${escapeHtml(pick(s))}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>${t('Weight (lb)','Peso (lb)')}</label><input id="pet-weight" type="number" min="0" value="${escapeAttr(pet.weight)}"></div>
+      </div>
+      <div class="field"><label>${t('Notes (meds, microchip, vet)','Notas (medicamentos, microchip, veterinario)')}</label><input id="pet-notes" value="${escapeAttr(pet.notes)}"></div>
+      <div class="btns">
+        <button class="btn ghost" id="pet-cancel">${t('Cancel','Cancelar')}</button>
+        <button class="btn primary" id="pet-save">${t('Save','Guardar')}</button>
+      </div>
+    `);
+    modalEl.querySelector('#pet-cancel').onclick = closeModal;
+    modalEl.querySelector('#pet-save').onclick = () => {
+      pet.name = modalEl.querySelector('#pet-name').value.trim();
+      pet.species = modalEl.querySelector('#pet-species').value;
+      pet.weight = modalEl.querySelector('#pet-weight').value.trim();
+      pet.notes = modalEl.querySelector('#pet-notes').value.trim();
+      if (!pet.name) { toast(t('Name required','Nombre requerido')); return }
+      if (isNew) p.pets.push(pet);
+      save(); closeModal(); drawPets();
+    };
+  }
+
+  document.getElementById('add-person').onclick = () => editPerson();
+  document.getElementById('add-pet').onclick = () => editPet();
+  drawPeople(); drawPets();
+
+  // Home fields
+  const ht = document.getElementById('home-type');
+  const hr = document.getElementById('home-region');
+  const hf = document.getElementById('home-floor');
+  const hn = document.getElementById('home-notes');
+  ht.value = p.location.type || '';
+  hr.value = p.location.region || '';
+  hf.value = p.location.floor || '';
+  hn.value = p.location.notes || '';
+  [ht,hr,hf,hn].forEach(el=>el.oninput = ()=>{
+    p.location.type = ht.value;
+    p.location.region = hr.value;
+    p.location.floor = hf.value;
+    p.location.notes = hn.value;
+    save();
+  });
+
+  // Hazard chips
+  const hc = document.getElementById('hazard-chips');
+  HAZARDS.forEach(h=>{
+    const on = p.hazards.includes(h.id);
+    const c = document.createElement('button');
+    c.className = 'chip' + (on?' on':'');
+    c.innerHTML = `${h.icon} ${escapeHtml(pick(h))}`;
+    c.onclick = () => {
+      const i = p.hazards.indexOf(h.id);
+      if (i>=0) p.hazards.splice(i,1); else p.hazards.push(h.id);
+      save(); c.classList.toggle('on');
+    };
+    hc.appendChild(c);
+  });
+};
+
+/* ========== KIT / SUPPLIES ========== */
+const KIT_ITEMS = [
+  { id:'water-3day',  req:true,
+    en:'Water: 1 gallon per person per day, 3+ days',
+    es:'Agua: 1 galón (3.8 L) por persona por día, 3+ días',
+    note_en:'FEMA recommends 1 gal/person/day for drinking + sanitation. 2 weeks is better if you can store it.',
+    note_es:'FEMA recomienda 1 galón por persona al día para beber e higiene. Dos semanas es mejor si tiene dónde guardarlo.' },
+  { id:'food-3day',   req:true,
+    en:'Non-perishable food: 3+ days',
+    es:'Alimentos no perecederos: 3+ días',
+    note_en:'Shelf-stable, needs no cooking. Include a manual can opener.',
+    note_es:'Que no necesite refrigeración ni cocción. Incluya un abrelatas manual.' },
+  { id:'radio',       req:true,
+    en:'Battery or hand-crank NOAA radio',
+    es:'Radio NOAA con baterías o de manivela',
+    note_en:'Works when cell networks fail. Hand-crank models also charge phones.',
+    note_es:'Funciona cuando las redes celulares fallan. Los modelos de manivela también cargan el teléfono.' },
+  { id:'flashlight',  req:true,
+    en:'Flashlight + extra batteries',
+    es:'Linterna + baterías de repuesto',
+    note_en:'One per person. LED headlamps are excellent. Avoid candles — fire risk.',
+    note_es:'Una por persona. Las linternas frontales LED son excelentes. Evite las velas — riesgo de incendio.' },
+  { id:'firstaid',    req:true,
+    en:'First-aid kit',
+    es:'Botiquín de primeros auxilios',
+    note_en:'See First Aid tab for what goes inside.',
+    note_es:'Vea la pestaña de Primeros Auxilios para saber qué incluir.' },
+  { id:'whistle',     req:true,
+    en:'Whistle (to signal for help)',
+    es:'Silbato (para pedir ayuda)' },
+  { id:'dust-mask',   req:true,
+    en:'Dust masks / N95s',
+    es:'Mascarillas antipolvo / N95',
+    note_en:'For contaminated air; wildfire smoke, debris.',
+    note_es:'Para aire contaminado: humo de incendios, escombros.' },
+  { id:'sanitation',  req:true,
+    en:'Sanitation: moist wipes, bags, ties',
+    es:'Higiene: toallitas húmedas, bolsas, amarres' },
+  { id:'wrench',      req:true,
+    en:'Wrench or pliers (to turn off utilities)',
+    es:'Llave o pinzas (para cerrar servicios)',
+    note_en:'Learn where your gas shutoff is now. Only close it if you smell gas.',
+    note_es:'Aprenda ahora dónde está la válvula del gas. Ciérrela solo si huele gas.' },
+  { id:'can-opener',  req:true,
+    en:'Manual can opener',
+    es:'Abrelatas manual' },
+  { id:'maps',        req:true,
+    en:'Local maps (paper)',
+    es:'Mapas locales (en papel)',
+    note_en:'Phones die. Printed maps do not.',
+    note_es:'Los teléfonos se quedan sin batería. Los mapas impresos no.' },
+  { id:'phone-charge',req:true,
+    en:'Phone chargers + backup battery',
+    es:'Cargadores y batería externa para el teléfono' },
+
+  { id:'tools',
+    en:'Basic tools: multitool, duct tape, scissors',
+    es:'Herramientas básicas: multiherramienta, cinta adhesiva, tijeras' },
+  { id:'meds',        req:true,
+    en:'Prescription medications (7+ day supply)',
+    es:'Medicamentos recetados (suministro para 7+ días)',
+    note_en:'Rotate regularly. Ask your pharmacy about emergency refills.',
+    note_es:'Rote regularmente. Pregunte a su farmacia sobre recargas de emergencia.' },
+  { id:'glasses',
+    en:'Spare glasses / contacts + solution',
+    es:'Lentes / pupilentes de repuesto + solución' },
+  { id:'cash',
+    en:'Cash in small bills',
+    es:'Efectivo en billetes pequeños',
+    note_en:'ATMs and card readers may be down.',
+    note_es:'Los cajeros y lectores de tarjetas pueden no funcionar.' },
+  { id:'docs-copy',
+    en:'Copies of key documents (in vault or waterproof bag)',
+    es:'Copias de documentos clave (en la bóveda o en bolsa impermeable)' },
+  { id:'sleeping',
+    en:'Sleeping bags / warm blankets',
+    es:'Sacos de dormir / cobijas abrigadoras' },
+  { id:'clothing',
+    en:'Complete change of clothes + sturdy shoes per person',
+    es:'Muda completa de ropa + zapatos resistentes por persona' },
+  { id:'bleach',
+    en:'Unscented household bleach (disinfectant)',
+    es:'Cloro doméstico sin aroma (desinfectante)' },
+  { id:'fire-ext',
+    en:'Fire extinguisher',
+    es:'Extintor de incendios' },
+  { id:'matches',
+    en:'Matches in waterproof container',
+    es:'Cerillos en recipiente impermeable' },
+  { id:'hygiene',
+    en:'Personal hygiene: soap, toothbrush, toothpaste, menstrual supplies',
+    es:'Higiene personal: jabón, cepillo y pasta de dientes, productos menstruales' },
+  { id:'mess',
+    en:'Mess kit, plates, cups, utensils (disposable OK)',
+    es:'Utensilios, platos, vasos (desechables está bien)' },
+  { id:'paper',
+    en:'Paper, pencils, activities for kids',
+    es:'Papel, lápices, actividades para niños' },
+  { id:'books',
+    en:'Books, cards, games (morale matters)',
+    es:'Libros, cartas, juegos (el ánimo importa)' },
+
+  { id:'infant-food', if:'infant',
+    en:'Infant formula + bottles',
+    es:'Fórmula infantil + biberones' },
+  { id:'diapers',     if:'infant',
+    en:'Diapers + wipes',
+    es:'Pañales + toallitas' },
+  { id:'pet-food',    if:'pets',
+    en:'Pet food (7+ days) + water',
+    es:'Comida para mascotas (7+ días) + agua' },
+  { id:'pet-carrier', if:'pets',
+    en:'Pet carrier, leash, ID',
+    es:'Transportadora, correa e identificación para mascotas' },
+  { id:'pet-meds',    if:'pets',
+    en:'Pet medications + vaccination records',
+    es:'Medicamentos y cartilla de vacunación de las mascotas' },
+];
+
+VIEWS.kit = (root) => {
+  const people = state.profile.household.length;
+  const pets = state.profile.pets.length;
+  const hasInfant = state.profile.household.some(p => +p.age >= 0 && +p.age <= 2);
+
+  // water + food calculations
+  const waterDays3 = people * 3;
+  const waterDays14 = people * 14;
+  const caloriesDay = state.profile.household.reduce((s,p)=> s + (p.age && +p.age < 12 ? 1800 : 2200), 0);
+
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('Your supplies','Sus suministros')}</h2>
+      <p class="sub">${t('Start with the required items. Check each as you stock it. Items adapt to your household.','Comience por los artículos requeridos. Marque cada uno a medida que lo consiga. La lista se adapta a su hogar.')}</p>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="k">${t('Household','Hogar')}</div><div class="v">${people||'—'}</div><div class="u">${t('people','personas')}</div></div>
+        <div class="stat"><div class="k">${t('Water (3 days)','Agua (3 días)')}</div><div class="v">${waterDays3||0}</div><div class="u">${t('US gallons','galones EE. UU.')}</div></div>
+        <div class="stat"><div class="k">${t('Water (2 weeks)','Agua (2 semanas)')}</div><div class="v">${waterDays14||0}</div><div class="u">${t('US gallons','galones EE. UU.')}</div></div>
+        <div class="stat"><div class="k">${t('Daily calories','Calorías diarias')}</div><div class="v">${caloriesDay||0}</div><div class="u">${t('per day, household','por día, hogar')}</div></div>
+      </div>
+
+      ${!people ? `<div class="alert warn"><div class="i">⚠︎</div><div>${t('Add household members in','Agregue miembros del hogar en')} <a href="#" data-nav="profile">${t('Household','Hogar')}</a> ${t('to see personalized amounts.','para ver cantidades personalizadas.')}</div></div>` : ''}
+    </div>
+
+    <div class="card">
+      <h2>${t('Checklist','Lista de verificación')}</h2>
+      <p class="sub">${t('Items marked','Los artículos marcados como')} <span class="tag req">${t('required','requerido')}</span> ${t('are the FEMA/Red Cross core. Tap an item for guidance.','son los esenciales de FEMA / Cruz Roja. Toque un artículo para obtener indicaciones.')}</p>
+      <div id="kit-list"></div>
+
+      <h3>${t('Custom items','Artículos personalizados')}</h3>
+      <div id="kit-custom"></div>
+      <div class="btns">
+        <input type="text" id="custom-in" placeholder="${t('Add your own item…','Agregue su propio artículo…')}" style="flex:1;min-width:200px;background:var(--bg-3);border:1px solid var(--border);border-radius:10px;padding:9px 12px">
+        <button class="btn" id="custom-add">${t('Add','Agregar')}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>${t('Water & food calculator','Calculadora de agua y alimentos')}</h2>
+      <p class="sub">${t('Plan for at least 3 days at home. 2 weeks is the stronger target.','Planee al menos 3 días en casa. Dos semanas es la meta más sólida.')} <a href="https://www.ready.gov/kit" target="_blank" rel="noopener">ready.gov</a>.</p>
+
+      <h3>${t('Water','Agua')}</h3>
+      <ul class="list">
+        <li>${t('Store','Almacene')} <b>${t('1 gallon (3.8 L) per person per day','1 galón (3.8 L) por persona por día')}</b> — ${t('half for drinking, half for sanitation and hygiene.','la mitad para beber, la mitad para higiene y sanitación.')}</li>
+        <li>${t('Commercial bottled water is easiest; rotate by best-by date. Tap water stored in food-grade containers should be replaced every 6 months.','El agua embotellada comercial es lo más fácil; rote por fecha de caducidad. El agua de la llave guardada en recipientes para alimentos debe reemplazarse cada 6 meses.')}</li>
+        <li>${t('Keep extra for pets (roughly 1 oz per lb of body weight per day), hot climates, nursing, or illness.','Tenga extra para mascotas (aproximadamente 30 ml por cada 450 g de peso al día), climas cálidos, lactancia o enfermedad.')}</li>
+        <li>${t('In a real emergency, you can disinfect clear water: filter through cloth, then add 8 drops of unscented household bleach per gallon, stir, let stand 30 min. Or boil 1 minute (3 min above 6,500 ft).','En una emergencia real puede desinfectar agua clara: fíltrela con tela, agregue 8 gotas de cloro doméstico sin aroma por galón (3.8 L), revuelva y deje reposar 30 min. O hierva 1 minuto (3 min a más de 2,000 m de altitud).')}</li>
+      </ul>
+
+      <h3>${t('Food','Alimentos')}</h3>
+      <ul class="list">
+        <li>${t('Aim for','Apunte a')} <b>${t('2,000–2,500 calories per adult per day','2,000 a 2,500 calorías por adulto por día')}</b>, ${t('less for small children.','menos para niños pequeños.')}</li>
+        <li>${t('Choose foods that need no refrigeration, little prep, and little water: canned meats, fruit, vegetables, beans; peanut butter; crackers; dry cereal; trail mix; granola bars; shelf-stable milk.','Elija alimentos que no necesiten refrigeración, poca preparación y poca agua: carnes enlatadas, fruta, verduras, frijoles; crema de cacahuate; galletas; cereal seco; mezcla de nueces; barras de granola; leche de larga duración.')}</li>
+        <li>${t('Include comfort food — morale is real.','Incluya comida reconfortante — el ánimo importa.')}</li>
+        <li>${t('Avoid food that makes you thirsty if water is limited.','Evite alimentos que den sed si el agua es limitada.')}</li>
+        <li>${t('Check dates once a year. Rotate through normal use (eat-what-you-store).','Revise fechas una vez al año. Rote mediante consumo normal (consuma lo que almacena).')}</li>
+      </ul>
+    </div>
+  `;
+
+  const list = document.getElementById('kit-list');
+  const items = KIT_ITEMS.filter(i => {
+    if (i.if === 'infant' && !hasInfant) return false;
+    if (i.if === 'pets' && !pets) return false;
+    return true;
+  });
+  items.forEach(it => {
+    const note = LANG === 'es' ? (it.note_es || it.note_en) : it.note_en;
+    const row = document.createElement('label');
+    row.className = 'check' + (kitChecked(it.id)?' done':'');
+    row.innerHTML = `
+      <input type="checkbox" ${kitChecked(it.id)?'checked':''}>
+      <span class="lbl">${escapeHtml(pick(it))} ${it.req?`<span class="tag req">${t('required','requerido')}</span>`:''}${note?`<small>${escapeHtml(note)}</small>`:''}</span>
+    `;
+    row.querySelector('input').onchange = (e) => {
+      state.kit.checked[it.id] = e.target.checked;
+      row.classList.toggle('done', e.target.checked);
+      save();
+    };
+    list.appendChild(row);
+  });
+
+  // custom
+  const custHost = document.getElementById('kit-custom');
+  function drawCustom(){
+    custHost.innerHTML = state.kit.custom.length ? '' : `<p style="color:var(--text-mute);font-size:13px;margin:4px 0 8px">${t('None yet.','Aún no hay.')}</p>`;
+    state.kit.custom.forEach(c => {
+      const r = document.createElement('label');
+      r.className = 'check' + (state.kit.checked[c.id]?' done':'');
+      r.innerHTML = `
+        <input type="checkbox" ${state.kit.checked[c.id]?'checked':''}>
+        <span class="lbl">${escapeHtml(c.label)}</span>
+        <button class="btn sm danger">×</button>
+      `;
+      r.querySelector('input').onchange = (e) => { state.kit.checked[c.id] = e.target.checked; r.classList.toggle('done', e.target.checked); save(); };
+      r.querySelector('button').onclick = (e) => { e.preventDefault(); state.kit.custom = state.kit.custom.filter(x=>x.id!==c.id); delete state.kit.checked[c.id]; save(); drawCustom(); };
+      custHost.appendChild(r);
+    });
+  }
+  drawCustom();
+  document.getElementById('custom-add').onclick = () => {
+    const inp = document.getElementById('custom-in');
+    const v = inp.value.trim(); if (!v) return;
+    state.kit.custom.push({ id:'c-'+uid(), label:v }); inp.value=''; save(); drawCustom();
+  };
+};
+
+/* ========== PLAN / COMMUNICATION ========== */
+VIEWS.plan = (root) => {
+  const pl = state.plan;
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('Communication plan','Plan de comunicación')}</h2>
+      <p class="sub">${t('Long-distance service is often restored before local. Choose one person outside your region as a central contact. Everyone in your household checks in with them.','El servicio de larga distancia suele restablecerse antes que el local. Elija a una persona fuera de su región como contacto central. Todos en el hogar se reportan con ella.')}</p>
+
+      <h3>${t('Out-of-area contact','Contacto fuera del área')}</h3>
+      <div class="grid grid-2">
+        <div class="field"><label>${t('Name','Nombre')}</label><input id="oa-name" value="${escapeAttr(pl.outOfArea.name)}" placeholder="${t('e.g. Aunt Kim in Denver','p.ej. Tía Kim en Monterrey')}"></div>
+        <div class="field"><label>${t('Phone','Teléfono')}</label><input id="oa-phone" type="tel" value="${escapeAttr(pl.outOfArea.phone)}" placeholder="+1 555 555 0100"></div>
+      </div>
+      <div class="field"><label>${t('Email / alternate','Correo / alternativo')}</label><input id="oa-email" value="${escapeAttr(pl.outOfArea.email)}" placeholder="${t('optional','opcional')}"></div>
+
+      <h3>${t('Meeting points','Puntos de reunión')}</h3>
+      <p class="sub">${t('If home is unsafe, where do you meet? Pick one near home and one farther away.','Si la casa no es segura, ¿dónde se encuentran? Elija uno cerca y otro más lejos.')}</p>
+      <div class="field"><label>${t('Local meeting point (near home)','Punto de reunión local (cerca de casa)')}</label><input id="meet-local" value="${escapeAttr(pl.localMeet)}" placeholder="${t('e.g. Front yard of house, mailbox','p.ej. patio delantero, buzón')}"></div>
+      <div class="field"><label>${t('Regional meeting point (if neighborhood is evacuated)','Punto de reunión regional (si se evacua el vecindario)')}</label><input id="meet-region" value="${escapeAttr(pl.regionalMeet)}" placeholder="${t("e.g. Library at 10th & Main, grandma's house",'p.ej. biblioteca en calle 10 y Principal, casa de la abuela')}"></div>
+
+      <div class="field"><label>${t('Plan notes (drill dates, routines)','Notas del plan (fechas de simulacros, rutinas)')}</label><textarea id="plan-notes">${escapeHtml(pl.notes)}</textarea></div>
+
+      <div class="alert"><div class="i">💡</div><div><b>${t('Text first, call second.','Primero mensaje de texto, después llamada.')}</b> ${t('Texts get through on congested networks when voice calls fail. Keep messages short. Agree on a code word to confirm you are safe.','Los mensajes pasan en redes congestionadas cuando las llamadas fallan. Sea breve. Acuerden una palabra clave que confirme que están a salvo.')}</div></div>
+    </div>
+
+    <div class="card">
+      <h2>${t('Emergency wallet cards','Tarjetas de emergencia de bolsillo')}</h2>
+      <p class="sub">${t('Print one for every person. Keep in a wallet, backpack, or school bag. Phones die — paper does not.','Imprima una por persona. Guárdela en la cartera, mochila o bolsa escolar. Los teléfonos se quedan sin batería; el papel no.')}</p>
+      <div id="wallets" class="grid" style="gap:14px"></div>
+      <div class="btns"><button class="btn" id="print-plan-3">🖨 ${t('Print plan + wallet cards','Imprimir plan + tarjetas')}</button></div>
+    </div>
+  `;
+
+  // field bindings
+  const bind = (id, path) => {
+    const el = document.getElementById(id);
+    el.oninput = () => {
+      const keys = path.split('.'); let obj = state;
+      for (let i=0;i<keys.length-1;i++) obj = obj[keys[i]];
+      obj[keys.at(-1)] = el.value;
+      save();
+    };
+  };
+  bind('oa-name','plan.outOfArea.name');
+  bind('oa-phone','plan.outOfArea.phone');
+  bind('oa-email','plan.outOfArea.email');
+  bind('meet-local','plan.localMeet');
+  bind('meet-region','plan.regionalMeet');
+  bind('plan-notes','plan.notes');
+
+  const pp3 = document.getElementById('print-plan-3');
+  if (pp3) pp3.onclick = printPlan;
+
+  // wallets
+  const w = document.getElementById('wallets');
+  if (!state.profile.household.length) {
+    w.innerHTML = `<p style="color:var(--text-mute);font-size:13px;margin:0">${t('Add household members to generate wallet cards.','Agregue miembros del hogar para generar tarjetas.')}</p>`;
+  } else {
+    state.profile.household.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'wallet';
+      card.innerHTML = `
+        <div class="title">${t('Emergency Contact','Contacto de emergencia')}</div>
+        <div class="name">${escapeHtml(p.name||'—')}</div>
+        <table>
+          <tr><td>${t('Age','Edad')}</td><td>${escapeHtml(p.age||'—')}</td></tr>
+          ${p.blood ? `<tr><td>${t('Blood','Sangre')}</td><td>${escapeHtml(p.blood)}</td></tr>`:''}
+          ${p.allergies ? `<tr><td>${t('Allergies','Alergias')}</td><td>${escapeHtml(p.allergies)}</td></tr>`:''}
+          ${p.meds?.length ? `<tr><td>${t('Meds','Med.')}</td><td>${escapeHtml(p.meds.join(', '))}</td></tr>`:''}
+          ${p.notes ? `<tr><td>${t('Notes','Notas')}</td><td>${escapeHtml(p.notes)}</td></tr>`:''}
+          <tr><td>${t('Contact','Contacto')}</td><td>${escapeHtml(pl.outOfArea.name||'—')}<br>${escapeHtml(pl.outOfArea.phone||'—')}</td></tr>
+          ${pl.localMeet ? `<tr><td>${t('Meet (local)','Reunión (local)')}</td><td>${escapeHtml(pl.localMeet)}</td></tr>`:''}
+          ${pl.regionalMeet ? `<tr><td>${t('Meet (far)','Reunión (lejos)')}</td><td>${escapeHtml(pl.regionalMeet)}</td></tr>`:''}
+        </table>
+      `;
+      w.appendChild(card);
+    });
+  }
+};
+
+/* ========== VAULT / DOCUMENTS ========== */
+const DOC_SUGGESTIONS = [
+  { en:"Driver's license / state ID",              es:'Licencia de conducir / identificación oficial' },
+  { en:'Passport',                                  es:'Pasaporte' },
+  { en:'Social Security / national ID card',        es:'Seguro Social / tarjeta de identidad nacional' },
+  { en:'Birth certificate',                         es:'Acta de nacimiento' },
+  { en:'Marriage / divorce certificate',            es:'Acta de matrimonio / divorcio' },
+  { en:'Home deed / lease',                         es:'Escrituras / contrato de arrendamiento' },
+  { en:'Vehicle title / registration',              es:'Título / registro del vehículo' },
+  { en:'Insurance policies (home, auto, health, life)', es:'Pólizas de seguro (hogar, auto, salud, vida)' },
+  { en:'Immunization records',                      es:'Cartilla de vacunación' },
+  { en:'Medical records / medication list',         es:'Expediente médico / lista de medicamentos' },
+  { en:'Pet vaccination records',                   es:'Vacunación de las mascotas' },
+  { en:'Emergency contacts',                        es:'Contactos de emergencia' },
+  { en:'Bank + credit card numbers (front/back photo)', es:'Números de cuenta y tarjetas (foto de frente y reverso)' },
+  { en:'Recent utility bill (proof of residence)',  es:'Recibo de servicios reciente (comprobante de domicilio)' },
+  { en:'Photos of valuables (for insurance claims)', es:'Fotos de objetos de valor (para reclamaciones de seguro)' },
+  { en:'Will / power of attorney',                  es:'Testamento / poder notarial' },
+];
+
+VIEWS.vault = (root) => {
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('Document vault','Bóveda de documentos')}</h2>
+      <p class="sub">${t("A private, password-protected notes vault. Store copies of key identification, policy numbers, and emergency info. Encrypted with your password using AES-GCM via the browser's Web Crypto API. Data never leaves this device.",'Una bóveda privada de notas protegida con contraseña. Guarde copias de identificaciones, números de póliza e información de emergencia. Cifrada con su contraseña usando AES-GCM a través de la Web Crypto API del navegador. Los datos nunca salen del dispositivo.')}</p>
+      <div class="alert warn"><div class="i">⚠︎</div><div><b>${t('Important:','Importante:')}</b> ${t('Forgetting your password means the vault cannot be recovered. There is no backdoor. Write your password down somewhere physical and safe — a home safe, a locked drawer — not on the same device.','Si olvida la contraseña, la bóveda no se puede recuperar. No hay puerta trasera. Escriba su contraseña en un lugar físico y seguro — una caja fuerte en casa, un cajón con llave — no en el mismo dispositivo.')}</div></div>
+      <div id="vault-state"></div>
+    </div>
+
+    <div class="card">
+      <h2>${t('Document checklist','Lista de documentos')}</h2>
+      <p class="sub">${t('Copies of these documents should be somewhere safe. Photos on an encrypted drive, printed in a waterproof envelope in your go-bag, or stored with a trusted out-of-area contact.','Las copias de estos documentos deben estar en un lugar seguro. Fotos en un disco cifrado, impresas en un sobre impermeable dentro de su mochila, o con un contacto de confianza fuera del área.')}</p>
+      <div id="doc-list"></div>
+      <div class="btns">
+        <input type="text" id="doc-in" placeholder="${t('Add your own…','Agregue el suyo…')}" style="flex:1;min-width:200px;background:var(--bg-3);border:1px solid var(--border);border-radius:10px;padding:9px 12px">
+        <button class="btn" id="doc-add">${t('Add','Agregar')}</button>
+      </div>
+    </div>
+  `;
+
+  // docs list
+  const docHost = document.getElementById('doc-list');
+  function drawDocs(){
+    docHost.innerHTML = '';
+    const stock = DOC_SUGGESTIONS.map((obj,i)=>({id:'d-'+i,label:pick(obj),stock:true}));
+    const all = [...stock, ...state.docs.items];
+    all.forEach(d=>{
+      const checked = !!state.kit.checked['doc:'+d.id];
+      const row = document.createElement('label');
+      row.className = 'check' + (checked?' done':'');
+      row.innerHTML = `
+        <input type="checkbox" ${checked?'checked':''}>
+        <span class="lbl">${escapeHtml(d.label)}</span>
+        ${d.stock?'':'<button class="btn sm danger">×</button>'}
+      `;
+      row.querySelector('input').onchange = (e) => {
+        state.kit.checked['doc:'+d.id] = e.target.checked;
+        row.classList.toggle('done', e.target.checked);
+        // Mirror into state.docs.items to drive readiness
+        if (e.target.checked && !state.docs.items.find(x=>x.id==='have-'+d.id))
+          state.docs.items.push({ id:'have-'+d.id, label:d.label });
+        else if (!e.target.checked)
+          state.docs.items = state.docs.items.filter(x=>x.id!=='have-'+d.id);
+        save();
+      };
+      const del = row.querySelector('button');
+      if (del) del.onclick = (e) => {
+        e.preventDefault();
+        state.docs.items = state.docs.items.filter(x=>x.id!==d.id);
+        save(); drawDocs();
+      };
+      docHost.appendChild(row);
+    });
+  }
+  drawDocs();
+  document.getElementById('doc-add').onclick = () => {
+    const i = document.getElementById('doc-in');
+    const v = i.value.trim(); if (!v) return;
+    state.docs.items.push({id:'u-'+uid(),label:v}); i.value=''; save(); drawDocs();
+  };
+
+  drawVaultState();
+};
+
+function drawVaultState(){
+  const host = document.getElementById('vault-state');
+  if (!host) return;
+  if (!state.vault) {
+    host.innerHTML = `
+      <h3>${t('Create your vault','Cree su bóveda')}</h3>
+      <div class="field"><label>${t('Password (8+ characters)','Contraseña (8+ caracteres)')}</label><input id="v-pass" type="password" placeholder="${t('Choose a strong password','Elija una contraseña fuerte')}"></div>
+      <div class="field"><label>${t('Confirm password','Confirmar contraseña')}</label><input id="v-pass2" type="password"></div>
+      <div class="field"><label>${t('First note (optional)','Primera nota (opcional)')}</label><textarea id="v-first" placeholder="${t('e.g. passport number, insurance policy #, account numbers…','p.ej. número de pasaporte, póliza de seguro, números de cuenta…')}"></textarea></div>
+      <div class="btns"><button class="btn primary" id="v-create">${t('Create vault','Crear bóveda')}</button></div>
+    `;
+    host.querySelector('#v-create').onclick = async () => {
+      const p1 = host.querySelector('#v-pass').value;
+      const p2 = host.querySelector('#v-pass2').value;
+      const first = host.querySelector('#v-first').value;
+      if (p1.length < 8) return toast(t('Password too short','Contraseña muy corta'));
+      if (p1 !== p2) return toast(t('Passwords do not match','Las contraseñas no coinciden'));
+      const blob = await encryptVault({ notes: first, items: [] }, p1);
+      state.vault = blob; save();
+      toast(t('Vault created','Bóveda creada')); drawVaultState();
+    };
+  } else {
+    host.innerHTML = `
+      <h3>${t('Open vault','Abrir bóveda')}</h3>
+      <p style="color:var(--text-dim);font-size:13px">${t('Encrypted with AES-GCM (256-bit) + PBKDF2 (600k iterations). Your password never leaves this device.','Cifrada con AES-GCM (256 bits) + PBKDF2 (600k iteraciones). Su contraseña nunca sale de este dispositivo.')}</p>
+      <div class="field"><label>${t('Password','Contraseña')}</label><input id="v-open" type="password" placeholder="${t('Enter password','Ingrese la contraseña')}"></div>
+      <div class="btns">
+        <button class="btn primary" id="v-unlock">${t('Unlock','Desbloquear')}</button>
+        <button class="btn danger" id="v-destroy">${t('Destroy vault','Destruir bóveda')}</button>
+      </div>
+      <div id="v-content"></div>
+    `;
+    host.querySelector('#v-unlock').onclick = async () => {
+      const pw = host.querySelector('#v-open').value;
+      try {
+        const data = await decryptVault(state.vault, pw);
+        showVaultContent(host.querySelector('#v-content'), data, pw);
+      } catch(e){ toast(t('Wrong password or corrupted data','Contraseña incorrecta o datos dañados')) }
+    };
+    host.querySelector('#v-destroy').onclick = () => {
+      if (!confirm(t('Destroy the vault and all notes inside? This cannot be undone.','¿Destruir la bóveda y todas las notas? No se puede deshacer.'))) return;
+      state.vault = null; save(); toast(t('Vault destroyed','Bóveda destruida')); drawVaultState();
+    };
+  }
+}
+
+function showVaultContent(host, data, pw){
+  host.innerHTML = `
+    <div class="divider"></div>
+    <div class="field"><label>${t('Private notes (auto-saves when you tap Lock)','Notas privadas (se guardan al bloquear)')}</label><textarea id="v-notes" style="min-height:180px;font-family:var(--mono);font-size:12px">${escapeHtml(data.notes||'')}</textarea></div>
+    <div class="btns">
+      <button class="btn primary" id="v-save">${t('Save & lock','Guardar y bloquear')}</button>
+      <button class="btn" id="v-lock">${t('Lock without saving','Bloquear sin guardar')}</button>
+    </div>
+  `;
+  host.querySelector('#v-save').onclick = async () => {
+    const notes = host.querySelector('#v-notes').value;
+    const blob = await encryptVault({ notes, items: data.items||[] }, pw);
+    state.vault = blob; save(); toast(t('Saved & locked','Guardado y bloqueado')); drawVaultState();
+  };
+  host.querySelector('#v-lock').onclick = () => { drawVaultState() };
+}
+
+/* ---------- Vault crypto ---------- */
+async function deriveKey(pw, salt){
+  const enc = new TextEncoder();
+  const km = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:600000, hash:'SHA-256' },
+    km, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+  );
+}
+function toB64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))) }
+function fromB64(s){ return Uint8Array.from(atob(s), c=>c.charCodeAt(0)) }
+async function encryptVault(obj, pw){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt);
+  const enc = new TextEncoder().encode(JSON.stringify(obj));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc);
+  return { salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) };
+}
+async function decryptVault(blob, pw){
+  const salt = fromB64(blob.salt);
+  const iv = fromB64(blob.iv);
+  const ct = fromB64(blob.ct);
+  const key = await deriveKey(pw, salt);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ========== GO-BAG ========== */
+const GOBAG_ITEMS = [
+  { id:'g-water',     en:'Water bottles (2+ per person)',                       es:'Botellas de agua (2+ por persona)' },
+  { id:'g-food',      en:'Energy bars / shelf-stable snacks (72 hr)',           es:'Barras energéticas / bocadillos (72 h)' },
+  { id:'g-meds',      en:'Prescription meds + brief medical summary',           es:'Medicamentos recetados + resumen médico breve' },
+  { id:'g-firstaid',  en:'Compact first-aid kit + tourniquet',                  es:'Botiquín compacto + torniquete' },
+  { id:'g-radio',     en:'Small hand-crank radio',                              es:'Radio pequeña de manivela' },
+  { id:'g-flashlight',en:'Flashlight / headlamp + batteries',                   es:'Linterna / linterna frontal + baterías' },
+  { id:'g-phone',     en:'Phone + battery pack + cables',                       es:'Teléfono + batería externa + cables' },
+  { id:'g-charger',   en:'USB cables for all devices you own',                  es:'Cables USB para todos sus dispositivos' },
+  { id:'g-cash',      en:'Cash in small bills',                                 es:'Efectivo en billetes pequeños' },
+  { id:'g-docs',      en:'Copies of ID, insurance, important docs (waterproof bag)', es:'Copias de identificación, seguros y documentos importantes (en bolsa impermeable)' },
+  { id:'g-clothes',   en:'Change of clothes + sturdy shoes + rain layer',       es:'Muda de ropa + zapatos resistentes + capa impermeable' },
+  { id:'g-hygiene',   en:'Toothbrush, toothpaste, soap, wipes',                 es:'Cepillo y pasta de dientes, jabón, toallitas' },
+  { id:'g-mask',      en:'N95 mask(s)',                                         es:'Mascarilla(s) N95' },
+  { id:'g-gloves',    en:'Work gloves',                                         es:'Guantes de trabajo' },
+  { id:'g-knife',     en:'Pocket knife / multitool',                            es:'Navaja / multiherramienta' },
+  { id:'g-whistle',   en:'Whistle',                                             es:'Silbato' },
+  { id:'g-blanket',   en:'Emergency (mylar) blanket',                           es:'Manta térmica de emergencia' },
+  { id:'g-poncho',    en:'Rain poncho',                                         es:'Poncho para lluvia' },
+  { id:'g-matches',   en:'Waterproof matches / lighter',                        es:'Cerillos impermeables / encendedor' },
+  { id:'g-map',       en:'Paper map + notebook + pen',                          es:'Mapa en papel + cuaderno + bolígrafo' },
+  { id:'g-keys',      en:'Spare house + car keys',                              es:'Llaves de repuesto (casa y auto)' },
+  { id:'g-glasses',   en:'Spare glasses / contacts',                            es:'Lentes / pupilentes de repuesto' },
+  { id:'g-photos',    en:'Small printed photos of family members (for ID/reunification)', es:'Fotos impresas pequeñas de los familiares (para identificación/reunificación)' },
+  { id:'g-comfort',   en:'Small comfort item (kids: toy; adults: book)',        es:'Algo de consuelo (niños: un juguete; adultos: un libro)' },
+];
+
+VIEWS.gobag = (root) => {
+  const CAR_KIT = [
+    { en:'Jumper cables, tow strap, tire gauge, small tool kit', es:'Cables para pasar corriente, cuerda de remolque, medidor de presión, kit de herramientas' },
+    { en:'Flashlight + batteries', es:'Linterna + baterías' },
+    { en:'Blanket, warm layer, extra socks, gloves, hat (winter)', es:'Cobija, capa abrigadora, calcetines extra, guantes, gorro (invierno)' },
+    { en:'Water + high-calorie snacks (rotated)', es:'Agua y bocadillos altos en calorías (rotados)' },
+    { en:'First aid kit', es:'Botiquín de primeros auxilios' },
+    { en:'Reflective triangle or flares, reflective vest', es:'Triángulo reflejante o bengalas, chaleco reflejante' },
+    { en:'Paper map of your region', es:'Mapa en papel de su región' },
+    { en:'Phone charger that plugs into 12v outlet', es:'Cargador de teléfono para toma de 12 V' },
+    { en:'Cat litter or sand (traction on ice)', es:'Arena para gatos o arena común (tracción en hielo)' },
+    { en:'Cash, poncho, wet wipes, hand sanitizer', es:'Efectivo, poncho, toallitas húmedas, gel antibacterial' },
+    { en:'Ice scraper (winter), sunshade (summer)', es:'Rascador de hielo (invierno), parasol (verano)' },
+  ];
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('Go-bag','Mochila de emergencia')}</h2>
+      <p class="sub">${t('A grab-and-go backpack that gets you through 72 hours away from home. One per person. Keep near the door. Rotate contents twice a year.','Una mochila lista para salir que le alcanza por 72 horas fuera de casa. Una por persona. Téngala cerca de la puerta. Rote el contenido dos veces al año.')}</p>
+      <div class="alert"><div class="i">💡</div><div>${t('If you have 30 seconds to leave: grab your','Si tiene 30 segundos para salir: tome su')} <b>${t('wallet, phone, keys, go-bag, pets','cartera, teléfono, llaves, mochila, mascotas')}</b>. ${t('Everything else is replaceable.','Lo demás se puede reemplazar.')}</div></div>
+      <div id="gobag-list"></div>
+      <h3>${t('Custom items','Artículos personalizados')}</h3>
+      <div id="gobag-custom"></div>
+      <div class="btns">
+        <input type="text" id="gb-in" placeholder="${t('Add item…','Agregar artículo…')}" style="flex:1;min-width:200px;background:var(--bg-3);border:1px solid var(--border);border-radius:10px;padding:9px 12px">
+        <button class="btn" id="gb-add">${t('Add','Agregar')}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>${t('Car kit','Kit del auto')}</h2>
+      <p class="sub">${t('A smaller kit in your trunk. You can be stranded in a car for days during winter storms, floods, or evacuations.','Un kit más pequeño en la cajuela. Puede quedarse varado en el auto por días durante tormentas invernales, inundaciones o evacuaciones.')}</p>
+      <ul class="list">
+        ${CAR_KIT.map(i => `<li>${escapeHtml(pick(i))}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+  const host = document.getElementById('gobag-list');
+  GOBAG_ITEMS.forEach(it => {
+    const checked = !!state.goBag.checked[it.id];
+    const row = document.createElement('label');
+    row.className = 'check' + (checked?' done':'');
+    row.innerHTML = `<input type="checkbox" ${checked?'checked':''}><span class="lbl">${escapeHtml(pick(it))}</span>`;
+    row.querySelector('input').onchange = (e) => {
+      state.goBag.checked[it.id] = e.target.checked;
+      row.classList.toggle('done', e.target.checked); save();
+    };
+    host.appendChild(row);
+  });
+
+  const cHost = document.getElementById('gobag-custom');
+  function drawC(){
+    cHost.innerHTML = state.goBag.custom.length ? '' : `<p style="color:var(--text-mute);font-size:13px;margin:4px 0 8px">${t('None.','Ninguno.')}</p>`;
+    state.goBag.custom.forEach(c=>{
+      const checked = !!state.goBag.checked[c.id];
+      const r = document.createElement('label');
+      r.className = 'check' + (checked?' done':'');
+      r.innerHTML = `<input type="checkbox" ${checked?'checked':''}><span class="lbl">${escapeHtml(c.label)}</span><button class="btn sm danger">×</button>`;
+      r.querySelector('input').onchange = e=>{ state.goBag.checked[c.id]=e.target.checked; r.classList.toggle('done',e.target.checked); save() };
+      r.querySelector('button').onclick = e=>{ e.preventDefault(); state.goBag.custom=state.goBag.custom.filter(x=>x.id!==c.id); delete state.goBag.checked[c.id]; save(); drawC() };
+      cHost.appendChild(r);
+    });
+  }
+  drawC();
+  document.getElementById('gb-add').onclick = () => {
+    const i = document.getElementById('gb-in'); const v = i.value.trim(); if (!v) return;
+    state.goBag.custom.push({id:'gc-'+uid(),label:v}); i.value=''; save(); drawC();
+  };
+};
+
+/* ========== SCENARIOS ========== */
+/* Each scenario's prose lives under { en, es } keys. */
+const SCENARIOS = [
+  {
+    id:'earthquake', icon:'🌍',
+    label:{ en:'Earthquake', es:'Terremoto' },
+    summary:{
+      en:'Ground shakes without warning. Drop, Cover, and Hold On.',
+      es:'El suelo tiembla sin aviso. Agáchese, Cúbrase y Sujétese.'
+    },
+    before:{
+      en:[
+        'Secure heavy furniture to walls: bookshelves, TVs, water heaters.',
+        'Move heavy or breakable objects off high shelves, away from beds.',
+        'Identify safe spots in each room: under sturdy desks, away from windows and exterior walls.',
+        'Know how to shut off gas, water, electricity. Only shut off gas if you smell it.',
+        'Practice Drop-Cover-Hold-On with everyone in the house.',
+        'Bolt cabinets shut with child-proof latches.',
+        'Consider earthquake insurance, especially in high-risk zones.',
+      ],
+      es:[
+        'Fije los muebles pesados a la pared: libreros, televisores, calentadores de agua.',
+        'Baje los objetos pesados o frágiles de los estantes altos, lejos de las camas.',
+        'Identifique lugares seguros en cada habitación: bajo mesas resistentes, lejos de ventanas y muros exteriores.',
+        'Sepa cómo cerrar las llaves del gas, agua y electricidad. Cierre el gas solo si lo huele.',
+        'Practique Agáchese-Cúbrase-Sujétese con toda la familia.',
+        'Asegure los gabinetes con seguros a prueba de niños.',
+        'Considere un seguro contra terremoto, sobre todo en zonas de alto riesgo.',
+      ],
+    },
+    during:{
+      en:[
+        'DROP to hands and knees before the shaking knocks you down.',
+        'COVER your head and neck with an arm. Crawl under a sturdy desk or table if one is close. Otherwise crawl to an interior wall.',
+        'HOLD ON to your shelter until shaking stops. If no shelter, hold your head and neck with both arms.',
+        'If in bed: stay there. Cover your head and neck with a pillow.',
+        'If outdoors: move to a clear area away from buildings, trees, power lines. Drop.',
+        'If driving: pull over away from bridges, overpasses, power lines. Stay in the car, set the parking brake.',
+        'Do NOT run outside during shaking. Most injuries happen from falling debris, not collapsing buildings.',
+        'Do NOT stand in a doorway — modern doorways are not stronger than any other part of the house.',
+      ],
+      es:[
+        'AGÁCHESE apoyándose en manos y rodillas antes de que el movimiento lo derribe.',
+        'CÚBRASE la cabeza y el cuello con un brazo. Gatee bajo una mesa o escritorio resistente si hay uno cerca. Si no, gatee hacia una pared interior.',
+        'SUJÉTESE del refugio hasta que pare el movimiento. Si no tiene refugio, sujétese la cabeza y el cuello con ambos brazos.',
+        'Si está en la cama: quédese ahí. Cúbrase la cabeza y el cuello con una almohada.',
+        'Si está al aire libre: vaya a un lugar despejado, lejos de edificios, árboles y cables eléctricos. Agáchese.',
+        'Si va manejando: oríllese lejos de puentes, pasos a desnivel y cables. Quédese en el auto con el freno de mano puesto.',
+        'NO corra hacia afuera durante el movimiento. La mayoría de las lesiones son por escombros que caen, no por edificios que colapsan.',
+        'NO se pare en un marco de puerta — los marcos modernos no son más resistentes que el resto de la casa.',
+      ],
+    },
+    after:{
+      en:[
+        'Expect aftershocks. They can be as strong as the main quake.',
+        'Check yourself for injuries, then help others.',
+        'Check for gas leaks (smell). If you smell gas, shut it off outside, open windows, leave.',
+        'Check for damage: cracks in foundation, broken water or sewer lines. If major, leave the building.',
+        'Use text / messaging apps before voice calls — keeps networks open for emergencies.',
+        'Do not light matches or candles until sure no gas is leaking. Use flashlights.',
+        'Listen to a battery or hand-crank radio for instructions.',
+        'If trapped: do not shout (inhales dust). Tap on pipes or use a whistle.',
+      ],
+      es:[
+        'Espere réplicas. Pueden ser tan fuertes como el sismo principal.',
+        'Revísese en busca de lesiones, luego ayude a los demás.',
+        'Revise si hay fugas de gas (por el olor). Si huele gas, cierre la llave exterior, abra las ventanas y salga.',
+        'Revise los daños: grietas en los cimientos, tuberías de agua o drenaje rotas. Si son graves, salga del edificio.',
+        'Use mensajes de texto antes de llamadas de voz — mantiene libres las redes para emergencias.',
+        'No encienda cerillos ni velas hasta estar seguro de que no hay fuga de gas. Use linternas.',
+        'Escuche una radio de baterías o de manivela para recibir instrucciones.',
+        'Si queda atrapado: no grite (inhala polvo). Golpee las tuberías o use un silbato.',
+      ],
+    },
+  },
+  {
+    id:'wildfire', icon:'🔥',
+    label:{ en:'Wildfire', es:'Incendio forestal' },
+    summary:{
+      en:'Fast-moving, wind-driven. Evacuation levels: 1 (prepare), 2 (be ready to leave), 3 (go now).',
+      es:'Avanza rápido, impulsado por el viento. Niveles de evacuación: 1 (prepárese), 2 (esté listo para salir), 3 (salga ya).'
+    },
+    before:{
+      en:[
+        'Create defensible space: 5 ft immediately around the house clear of combustibles; 30 ft thinned; 100 ft reduced fuels where possible.',
+        'Harden the home: metal mesh over vents, ember-resistant roof, boxed-in eaves, screens on windows.',
+        'Clear gutters and roof of leaves and debris every season.',
+        'Keep grass cut short during fire season.',
+        'Know at least two evacuation routes out of your neighborhood.',
+        'Have a go-bag ready during fire season — not when smoke arrives.',
+        'Sign up for local emergency alerts (IPAWS / Wireless Emergency Alerts).',
+        'Photograph your home and possessions for insurance.',
+        'Park facing outward; keep keys in a known spot.',
+      ],
+      es:[
+        'Cree un espacio defendible: 1.5 m inmediatos alrededor de la casa libres de combustibles; 9 m despejados; 30 m con vegetación reducida cuando sea posible.',
+        'Refuerce la casa: malla metálica en las rejillas de ventilación, techo resistente a brasas, aleros cerrados, mosquiteros en las ventanas.',
+        'Limpie canaletas y techo de hojas y escombros cada temporada.',
+        'Mantenga el pasto corto durante la temporada de incendios.',
+        'Conozca al menos dos rutas de evacuación desde su vecindario.',
+        'Tenga lista su mochila de emergencia durante la temporada — no cuando llegue el humo.',
+        'Regístrese a las alertas locales de emergencia.',
+        'Fotografíe su casa y sus pertenencias para el seguro.',
+        'Estacione el auto apuntando hacia la salida; deje las llaves en un lugar conocido.',
+      ],
+    },
+    during:{
+      en:[
+        'Evacuation Level 1 — BE READY: review your plan, pack your vehicle, move pets inside, dress in long sleeves and sturdy shoes.',
+        'Evacuation Level 2 — BE SET: leave now if you have any vulnerability (children, elderly, medical needs, livestock). Close windows, leave outdoor lights on.',
+        'Evacuation Level 3 — GO: leave immediately. Do not stop for belongings. Do not wait for an official knock on the door.',
+        'If trapped in a car: park away from vegetation, close windows and vents, cover yourself with wool or cotton (not synthetic), stay low, call 911.',
+        'If trapped on foot: find a depression in the ground, cover with dirt or non-synthetic fabric, lie face down, cover head.',
+        'If trapped at home: close all windows and doors but leave them unlocked, fill tubs and sinks with water, turn off gas, stay inside in an interior room until the front passes.',
+      ],
+      es:[
+        'Nivel de evacuación 1 — ESTÉ PREPARADO: revise su plan, cargue el vehículo, meta a las mascotas, vístase con mangas largas y zapatos resistentes.',
+        'Nivel de evacuación 2 — ESTÉ LISTO: salga ya si hay alguien vulnerable (niños, adultos mayores, necesidades médicas, ganado). Cierre las ventanas, deje las luces exteriores encendidas.',
+        'Nivel de evacuación 3 — SALGA: salga de inmediato. No se detenga por pertenencias. No espere a que un oficial toque la puerta.',
+        'Si queda atrapado en el auto: estaciónese lejos de la vegetación, cierre ventanas y ventilas, cúbrase con lana o algodón (no sintético), agáchese y llame al 911.',
+        'Si queda atrapado a pie: busque una depresión en el terreno, cúbrase con tierra o tela no sintética, acuéstese boca abajo y cúbrase la cabeza.',
+        'Si queda atrapado en casa: cierre todas las puertas y ventanas pero déjelas sin llave, llene las tinas y lavabos de agua, cierre el gas, quédese en una habitación interior hasta que pase el frente.',
+      ],
+    },
+    after:{
+      en:[
+        'Do not return until officials say it is safe.',
+        'Watch for hot spots, ash pits, damaged power lines.',
+        'Wear N95 or better for days — smoke particulate remains dangerous.',
+        'Check water before drinking — heat can damage plastic pipes and contaminate supply.',
+        'Document damage with photos before cleanup for insurance.',
+        'Throw out food exposed to smoke, heat, or soot.',
+      ],
+      es:[
+        'No regrese hasta que las autoridades declaren seguro el lugar.',
+        'Cuidado con puntos calientes, fosas de ceniza y cables eléctricos dañados.',
+        'Use mascarilla N95 o mejor durante días — las partículas del humo siguen siendo peligrosas.',
+        'Revise el agua antes de beberla — el calor puede dañar las tuberías de plástico y contaminar el suministro.',
+        'Documente los daños con fotos antes de limpiar, para el seguro.',
+        'Deseche los alimentos expuestos al humo, calor u hollín.',
+      ],
+    },
+  },
+  {
+    id:'flood', icon:'🌊',
+    label:{ en:'Flood', es:'Inundación' },
+    summary:{
+      en:'Just 6 inches of moving water can knock an adult down. 12 inches can carry away a car.',
+      es:'Solo 15 cm de agua en movimiento pueden derribar a un adulto. 30 cm pueden arrastrar un auto.'
+    },
+    before:{
+      en:[
+        'Know your flood zone. Most home insurance does not cover flood — a separate policy is required.',
+        'Elevate critical utilities (water heater, electrical panel, furnace) above likely flood levels.',
+        'Keep sump pump maintained + battery backup.',
+        'Prepare sandbags or flood barriers if you are in a flood-prone area.',
+        'Know multiple evacuation routes. The nearest may be cut off.',
+        'Waterproof important documents or keep originals elsewhere.',
+      ],
+      es:[
+        'Conozca su zona de inundación. La mayoría de los seguros de casa no cubren inundaciones — se necesita una póliza aparte.',
+        'Eleve los servicios críticos (calentador de agua, panel eléctrico, caldera) por encima del nivel probable de inundación.',
+        'Mantenga la bomba de achique en buen estado + batería de respaldo.',
+        'Prepare sacos de arena o barreras si vive en zona propensa a inundarse.',
+        'Conozca varias rutas de evacuación. La más cercana puede estar cortada.',
+        'Impermeabilice los documentos importantes o guarde los originales en otro lugar.',
+      ],
+    },
+    during:{
+      en:[
+        'Turn Around, Don\'t Drown. Do not walk or drive through flood water. Depth and current are deceptive.',
+        'Move to higher ground immediately if told to evacuate or if water is rising.',
+        'Stay away from storm drains, ditches, culverts, creeks.',
+        'If your vehicle is caught: abandon it and move to higher ground if you can do so safely. Do not try to drive through moving water.',
+        'If trapped inside a building: go to the highest level (not a closed attic — you can become trapped). Go to the roof only if necessary and signal for help.',
+        'Disconnect electrical appliances if safe. Do NOT touch electrical equipment if wet or standing in water.',
+      ],
+      es:[
+        'Dé la vuelta, no se ahogue. No camine ni conduzca a través del agua. La profundidad y la corriente engañan.',
+        'Vaya a terreno alto de inmediato si le dicen que evacue o si el agua está subiendo.',
+        'Manténgase lejos de alcantarillas, zanjas, arroyos y cauces.',
+        'Si el auto queda atrapado: abandónelo y vaya a terreno alto si puede hacerlo con seguridad. No intente cruzar aguas en movimiento.',
+        'Si queda atrapado dentro de un edificio: suba al piso más alto (no a un ático cerrado, puede quedar atrapado). Suba al techo solo si es necesario y pida ayuda.',
+        'Desconecte los aparatos eléctricos si es seguro. NO toque equipo eléctrico si está mojado o parado en agua.',
+      ],
+    },
+    after:{
+      en:[
+        'Avoid floodwater — often contains sewage, chemicals, sharp debris, and can be electrified from downed lines.',
+        'Do not return home until authorities say it is safe.',
+        'Boil tap water until officials declare it safe.',
+        'Discard food, cosmetics, and medicine that came in contact with floodwater.',
+        'Photograph damage before cleanup.',
+        'Wear rubber boots, gloves, and an N95 mask during cleanup.',
+        'Mold grows within 24-48 hours. Dry structures aggressively.',
+      ],
+      es:[
+        'Evite el agua de la inundación — suele contener aguas negras, químicos y escombros cortantes, y puede estar electrificada por cables caídos.',
+        'No regrese a casa hasta que las autoridades declaren seguro el lugar.',
+        'Hierva el agua de la llave hasta que las autoridades digan que es segura.',
+        'Deseche alimentos, cosméticos y medicamentos que hayan estado en contacto con el agua.',
+        'Fotografíe los daños antes de limpiar.',
+        'Use botas de hule, guantes y mascarilla N95 durante la limpieza.',
+        'El moho crece en 24 a 48 horas. Seque las estructuras de forma agresiva.',
+      ],
+    },
+  },
+  {
+    id:'hurricane', icon:'🌀',
+    label:{ en:'Hurricane', es:'Huracán' },
+    summary:{
+      en:'Days of warning. Risks: wind, storm surge, inland flooding, tornadoes, prolonged power loss.',
+      es:'Hay días de aviso. Riesgos: viento, marejada ciclónica, inundación tierra adentro, tornados, cortes de energía prolongados.'
+    },
+    before:{
+      en:[
+        'Know if you are in an evacuation zone and which route to use.',
+        'Have at least 7 days of food, water, and medications — aid may be delayed.',
+        'Fuel vehicles, get cash, refill prescriptions when a storm enters the basin.',
+        'Board up windows or close shutters. Secure or bring in outdoor furniture.',
+        'Charge all devices, batteries, power banks.',
+        'Fill bathtub and containers with water (non-drinking, for sanitation).',
+        'Photograph home and contents for insurance.',
+      ],
+      es:[
+        'Sepa si está en una zona de evacuación y qué ruta debe usar.',
+        'Tenga al menos 7 días de comida, agua y medicamentos — la ayuda puede tardar.',
+        'Cargue gasolina, saque efectivo y recargue recetas cuando una tormenta entre a la cuenca.',
+        'Cubra las ventanas o cierre las persianas. Asegure o meta los muebles de exterior.',
+        'Cargue todos los dispositivos, baterías y cargadores externos.',
+        'Llene la tina y recipientes con agua (no para beber, para higiene).',
+        'Fotografíe la casa y sus contenidos para el seguro.',
+      ],
+    },
+    during:{
+      en:[
+        'Evacuate when ordered. Storm surge is the deadliest hazard — you cannot outrun it by staying.',
+        'If sheltering in place: go to a small interior room on the lowest floor, away from windows.',
+        'Beware the calm of the eye — the back side of the storm is as dangerous as the front.',
+        'Do not use generators, grills, or camp stoves indoors — carbon monoxide kills silently.',
+        'Stay off the phone except for emergencies.',
+      ],
+      es:[
+        'Evacue cuando lo ordenen. La marejada ciclónica es el peligro más mortal — no se le puede ganar quedándose.',
+        'Si se refugia en casa: vaya a una habitación interior pequeña en el piso más bajo, lejos de ventanas.',
+        'Cuidado con la calma del ojo — la parte trasera de la tormenta es tan peligrosa como la delantera.',
+        'No use generadores, asadores ni estufas de campamento adentro — el monóxido de carbono mata en silencio.',
+        'No use el teléfono salvo para emergencias.',
+      ],
+    },
+    after:{
+      en:[
+        'Wait for official all-clear before leaving shelter.',
+        'Avoid standing water (contamination, electrical hazard).',
+        'Watch for downed power lines. Assume all lines are live.',
+        'Document damage before cleanup.',
+        'Only use generators outside, 20+ ft from windows, vents, doors.',
+      ],
+      es:[
+        'Espere el aviso oficial antes de salir del refugio.',
+        'Evite el agua estancada (contaminación, riesgo eléctrico).',
+        'Cuidado con cables eléctricos caídos. Suponga que todos están energizados.',
+        'Documente los daños antes de limpiar.',
+        'Use los generadores solo afuera, a más de 6 m de ventanas, ventilas y puertas.',
+      ],
+    },
+  },
+  {
+    id:'tornado', icon:'🌪️',
+    label:{ en:'Tornado', es:'Tornado' },
+    summary:{
+      en:'Little warning. Go low, go small, get away from windows.',
+      es:'Poco aviso. Póngase abajo, en un lugar pequeño, lejos de las ventanas.'
+    },
+    before:{
+      en:[
+        'Know the difference: Watch = conditions are favorable; Warning = tornado spotted or indicated by radar. Act on a Warning.',
+        'Identify your safe spot: basement, storm cellar, or an interior windowless room on the lowest floor (closet, bathroom).',
+        'Practice a tornado drill with everyone in the home.',
+        'Mobile homes are NOT safe. Identify a sturdy building nearby before a warning issues.',
+        'Keep sturdy shoes near your safe spot — debris.',
+      ],
+      es:[
+        'Conozca la diferencia: Vigilancia = las condiciones son favorables; Advertencia = tornado avistado o detectado por radar. Actúe ante una Advertencia.',
+        'Identifique su lugar seguro: sótano, refugio, o un cuarto interior sin ventanas en el piso más bajo (clóset, baño).',
+        'Practique un simulacro de tornado con toda la familia.',
+        'Las casas móviles NO son seguras. Identifique un edificio sólido cerca antes de que se emita una advertencia.',
+        'Guarde zapatos resistentes cerca del lugar seguro — habrá escombros.',
+      ],
+    },
+    during:{
+      en:[
+        'Go to your safe spot IMMEDIATELY on warning. Seconds matter.',
+        'Crouch low, cover your head and neck. A bike/football helmet helps.',
+        'Cover yourself with a mattress or heavy blanket.',
+        'If in a vehicle: if you can drive to a sturdy building, go. If not, stay in the car with seat belt on, head below windows, cover with a blanket. Do NOT take shelter under an overpass — wind accelerates.',
+        'If outside with no shelter: lie flat in a low area, cover your head.',
+      ],
+      es:[
+        'Vaya a su lugar seguro DE INMEDIATO ante una advertencia. Los segundos cuentan.',
+        'Agáchese, cubra su cabeza y cuello. Un casco de bicicleta o deportivo ayuda.',
+        'Cúbrase con un colchón o una cobija gruesa.',
+        'Si está en un vehículo: si puede llegar a un edificio sólido, hágalo. Si no, quédese en el auto con el cinturón puesto, cabeza bajo las ventanas, cúbrase con una cobija. NO se refugie bajo un paso a desnivel — el viento se acelera ahí.',
+        'Si está afuera sin refugio: acuéstese boca abajo en un terreno bajo y cúbrase la cabeza.',
+      ],
+    },
+    after:{
+      en:[
+        'Beware damaged structures, broken glass, nails.',
+        'Do not enter damaged buildings.',
+        'Help trapped or injured people if you can do so safely.',
+        'Stay out of the way of emergency responders.',
+      ],
+      es:[
+        'Cuidado con estructuras dañadas, vidrios rotos y clavos.',
+        'No entre a edificios dañados.',
+        'Ayude a personas atrapadas o heridas si puede hacerlo con seguridad.',
+        'No estorbe a los servicios de emergencia.',
+      ],
+    },
+  },
+  {
+    id:'winter', icon:'❄️',
+    label:{ en:'Winter storm', es:'Tormenta invernal' },
+    summary:{
+      en:'Cold, ice, snow. The danger is loss of heat, loss of power, and getting stranded.',
+      es:'Frío, hielo y nieve. El peligro es perder la calefacción, la electricidad o quedar varado.'
+    },
+    before:{
+      en:[
+        'Insulate your home: weather stripping, storm windows, insulate pipes against walls.',
+        'Service heating system yearly. Check carbon monoxide detectors.',
+        'Have an alternative heat source and the fuel for it.',
+        'Keep rock salt or kitty litter, snow shovels, and sleds ready.',
+        'Winterize vehicles. Keep the tank at least half full.',
+        'Stock extra blankets, warm clothing, hats, gloves.',
+      ],
+      es:[
+        'Aísle su casa: burletes, ventanas de tormenta, aislamiento de tuberías pegadas a muros.',
+        'Dé mantenimiento anual al sistema de calefacción. Revise los detectores de monóxido de carbono.',
+        'Tenga una fuente de calor alternativa y el combustible necesario.',
+        'Tenga sal o arena para gatos, palas y trineos listos.',
+        'Prepare los vehículos para el invierno. Mantenga el tanque al menos a la mitad.',
+        'Almacene cobijas adicionales, ropa abrigadora, gorros y guantes.',
+      ],
+    },
+    during:{
+      en:[
+        'Stay indoors if possible. Dress in layers. Avoid overexertion when shoveling.',
+        'If power fails: close off unneeded rooms, stuff towels in cracks under doors, cover windows at night.',
+        'NEVER use a generator, grill, or camp stove indoors. Never heat with a gas oven.',
+        'Watch for frostbite (numb, white, waxy skin) and hypothermia (shivering, confusion, drowsiness). Warm gradually with dry clothes and blankets. Do not rub frostbitten skin.',
+        'If stranded in a car: stay with the car. Run engine 10 min per hour for heat with a window cracked, and make sure the exhaust pipe is clear of snow. Stay visible — tie a bright cloth to the antenna.',
+      ],
+      es:[
+        'Quédese adentro si puede. Vístase en capas. No se esfuerce de más al palear nieve.',
+        'Si se va la luz: cierre los cuartos que no necesite, tape las rendijas de las puertas con toallas, cubra las ventanas de noche.',
+        'NUNCA use un generador, asador o estufa de campamento adentro. Nunca use el horno de gas como calefacción.',
+        'Cuidado con la congelación (piel entumecida, blanca, cerosa) y la hipotermia (escalofríos, confusión, somnolencia). Caliente gradualmente con ropa seca y cobijas. No frote la piel congelada.',
+        'Si queda varado en el auto: quédese en él. Encienda el motor 10 min por hora para calefacción, con una ventana entreabierta, y asegúrese de que el escape no esté tapado por nieve. Manténgase visible — ate una tela brillante a la antena.',
+      ],
+    },
+    after:{
+      en:[
+        'Check on elderly neighbors and those living alone.',
+        'Before restarting frozen pipes, turn off water and check for bursts.',
+        'Remove snow from roofs if heavy, but carefully — many falls happen during cleanup.',
+      ],
+      es:[
+        'Revise a los vecinos mayores y a quienes viven solos.',
+        'Antes de descongelar tuberías, cierre el agua y revise si hay reventones.',
+        'Quite la nieve del techo si está pesada, pero con cuidado — muchas caídas ocurren al limpiar.',
+      ],
+    },
+  },
+  {
+    id:'blackout', icon:'🔌',
+    label:{ en:'Power outage', es:'Apagón' },
+    summary:{
+      en:'Extended outages are increasingly common. Food, heat, medical equipment, and water systems all depend on power.',
+      es:'Los apagones prolongados son cada vez más comunes. Comida, calefacción, equipos médicos y sistemas de agua dependen de la electricidad.'
+    },
+    before:{
+      en:[
+        'Know what you will do without power for 3 days. For 7. For 14.',
+        'Have flashlights and batteries accessible without power. Avoid candles.',
+        'Keep a battery backup for phones. A hand-crank radio is ideal.',
+        'Keep freezers as full as possible — they hold cold longer.',
+        'If anyone needs electric medical equipment (CPAP, oxygen, dialysis, refrigerated meds), register with your utility and have a backup plan.',
+        'Unplug sensitive electronics to avoid surge damage when power returns.',
+      ],
+      es:[
+        'Sepa qué hará sin electricidad por 3 días. Por 7. Por 14.',
+        'Tenga linternas y baterías accesibles sin luz. Evite las velas.',
+        'Tenga una batería externa para el teléfono. Una radio de manivela es ideal.',
+        'Mantenga los congeladores lo más llenos posible — conservan el frío más tiempo.',
+        'Si alguien usa equipo médico eléctrico (CPAP, oxígeno, diálisis, medicamentos refrigerados), regístrese con su compañía eléctrica y tenga un plan de respaldo.',
+        'Desconecte los aparatos sensibles para evitar daños por subidas de voltaje al regresar la luz.',
+      ],
+    },
+    during:{
+      en:[
+        'Keep refrigerator and freezer doors closed. A full fridge holds food safely for 4 hours; a full freezer for ~48 hours.',
+        'Use generators ONLY outdoors, 20+ ft from any window, vent, or door.',
+        'Never heat a home with a gas oven or stove.',
+        'If using a wood stove, fireplace, or kerosene heater, crack a window.',
+        'Close off unneeded rooms to conserve heat.',
+        'Check on neighbors, especially elderly and those living alone.',
+        'If water is pumped from a well, treat the loss like a water outage.',
+      ],
+      es:[
+        'Mantenga cerrados refrigerador y congelador. Un refri lleno conserva la comida 4 horas; un congelador lleno, unas 48 horas.',
+        'Use generadores SOLO afuera, a más de 6 m de cualquier ventana, ventila o puerta.',
+        'Nunca caliente la casa con un horno o estufa de gas.',
+        'Si usa estufa de leña, chimenea o calentador de queroseno, deje una ventana entreabierta.',
+        'Cierre los cuartos que no use para conservar el calor.',
+        'Revise a los vecinos, sobre todo mayores y quienes viven solos.',
+        'Si el agua se bombea desde un pozo, trate la pérdida como un corte de agua.',
+      ],
+    },
+    after:{
+      en:[
+        'Throw out refrigerated food held above 40°F for more than 2 hours.',
+        'Throw out anything with an unusual odor, color, or texture.',
+        'Reset clocks, check that freezer items are still solid.',
+      ],
+      es:[
+        'Deseche alimentos refrigerados que hayan estado por encima de 4 °C por más de 2 horas.',
+        'Deseche cualquier cosa con olor, color o textura inusual.',
+        'Ajuste relojes, revise que lo del congelador siga sólido.',
+      ],
+    },
+  },
+  {
+    id:'pandemic', icon:'🦠',
+    label:{ en:'Pandemic / infectious disease', es:'Pandemia / enfermedad infecciosa' },
+    summary:{
+      en:'Long-duration event. Focus on distancing, hygiene, supply buffers, and mental health.',
+      es:'Un evento de larga duración. Enfóquese en distanciamiento, higiene, reservas y salud mental.'
+    },
+    before:{
+      en:[
+        'Keep a buffer of 2–4 weeks of essentials so you can stay home if needed: food, meds, hygiene, pet supplies.',
+        'Keep high-quality masks (N95/KN95) on hand.',
+        'Know how to get telehealth care.',
+        'Stay current on recommended vaccines.',
+        'Build a sustainable routine that does not depend on crisis energy.',
+      ],
+      es:[
+        'Mantenga una reserva de 2 a 4 semanas de lo esencial para poder quedarse en casa si hace falta: comida, medicamentos, higiene, cosas para mascotas.',
+        'Tenga a la mano mascarillas de buena calidad (N95/KN95).',
+        'Sepa cómo acceder a atención médica a distancia (telemedicina).',
+        'Manténgase al día con las vacunas recomendadas.',
+        'Construya una rutina sostenible que no dependa de la energía de la crisis.',
+      ],
+    },
+    during:{
+      en:[
+        'Follow the most up-to-date guidance from your local health department and the CDC/WHO.',
+        'Practice hand hygiene: soap and water for 20 seconds is more effective than hand sanitizer when available.',
+        'Mask in high-risk settings (healthcare, crowded indoor spaces, public transit during surges).',
+        'Improve indoor air: open windows, use HEPA filtration, avoid crowded poorly ventilated spaces.',
+        'Care for mental health: routine, sleep, movement, connection, limits on news.',
+        'If sick: isolate, hydrate, monitor symptoms, seek care for warning signs (difficulty breathing, chest pain, confusion, fever lasting more than a few days).',
+      ],
+      es:[
+        'Siga la guía más actualizada de su autoridad sanitaria local y del CDC/OMS.',
+        'Practique higiene de manos: agua y jabón durante 20 segundos es más eficaz que el gel antibacterial cuando hay disponibilidad.',
+        'Use mascarilla en lugares de alto riesgo (hospitales, interiores con mucha gente, transporte público durante picos).',
+        'Mejore el aire interior: abra ventanas, use filtros HEPA, evite espacios con mucha gente y poca ventilación.',
+        'Cuide su salud mental: rutina, sueño, movimiento, contacto humano, límites al consumo de noticias.',
+        'Si está enfermo: aíslese, hidrátese, vigile los síntomas, busque atención ante señales de alarma (dificultad para respirar, dolor en el pecho, confusión, fiebre por varios días).',
+      ],
+    },
+    after:{
+      en:[
+        'Reflect on what worked and what did not. Update your plan.',
+        'Re-stock consumables you used.',
+        'Address any deferred medical care.',
+      ],
+      es:[
+        'Reflexione sobre qué funcionó y qué no. Actualice su plan.',
+        'Reabastezca lo que haya consumido.',
+        'Atienda cualquier cita médica que haya pospuesto.',
+      ],
+    },
+  },
+  {
+    id:'heat', icon:'☀️',
+    label:{ en:'Extreme heat', es:'Calor extremo' },
+    summary:{
+      en:'Heat is the #1 weather-related killer in the US. Old, young, and chronically ill are most vulnerable.',
+      es:'El calor es la causa número uno de muertes por clima en EE. UU. Los más vulnerables son adultos mayores, niños pequeños y enfermos crónicos.'
+    },
+    before:{
+      en:[
+        'Know which rooms stay coolest.',
+        'Install reflective window coverings, weather stripping.',
+        'Know cooling centers in your community (libraries, community centers).',
+        'Plan for power outages during heat waves.',
+      ],
+      es:[
+        'Sepa qué habitaciones son las más frescas.',
+        'Instale cubreventanas reflectantes y burletes.',
+        'Conozca los centros de enfriamiento de su comunidad (bibliotecas, centros comunitarios).',
+        'Planee para los apagones durante las olas de calor.',
+      ],
+    },
+    during:{
+      en:[
+        'Stay hydrated. Drink water before you feel thirsty. Avoid alcohol.',
+        'Avoid strenuous activity during peak heat (noon to evening).',
+        'Wear loose, light-colored clothing.',
+        'Never leave people or pets in a parked car — temperatures rise to lethal within minutes.',
+        'Check on vulnerable neighbors twice a day.',
+        'Seek cooler spaces: basements, libraries, malls, shaded parks.',
+        'Cool the body: wet cloths to neck/wrists/groin, cool shower, fan.',
+        'Heat exhaustion (heavy sweat, nausea, weakness): move to cool area, hydrate, cool off. Heat stroke (confusion, hot dry skin, high fever): CALL 911, cool aggressively while waiting.',
+      ],
+      es:[
+        'Manténgase hidratado. Tome agua antes de tener sed. Evite el alcohol.',
+        'Evite el esfuerzo físico durante las horas más calurosas (mediodía a la tarde).',
+        'Use ropa suelta de colores claros.',
+        'Nunca deje personas o mascotas en un auto estacionado — la temperatura sube a niveles letales en minutos.',
+        'Revise a los vecinos vulnerables dos veces al día.',
+        'Busque lugares frescos: sótanos, bibliotecas, centros comerciales, parques con sombra.',
+        'Enfríe el cuerpo: paños húmedos en cuello, muñecas e ingles; regadera tibia; ventilador.',
+        'Agotamiento por calor (sudoración abundante, náuseas, debilidad): vaya a un lugar fresco, hidrátese, enfríese. Golpe de calor (confusión, piel caliente seca, fiebre alta): LLAME AL 911 y enfríe agresivamente mientras espera.',
+      ],
+    },
+    after:{
+      en:[
+        'Heat effects can persist — rest, hydrate, avoid further heat exposure for 24–48 hours.',
+      ],
+      es:[
+        'Los efectos del calor pueden durar — descanse, hidrátese y evite más exposición por 24 a 48 horas.',
+      ],
+    },
+  },
+  {
+    id:'chemical', icon:'☣️',
+    label:{ en:'Chemical / hazmat release', es:'Liberación química / materiales peligrosos' },
+    summary:{
+      en:'Train derailment, industrial accident, or spill. Follow shelter-in-place instructions.',
+      es:'Descarrilamiento, accidente industrial o derrame. Siga las instrucciones de refugio en el lugar.'
+    },
+    before:{
+      en:[
+        'Know what industrial or transport hazards exist near you.',
+        'Identify an interior room with few windows for shelter-in-place.',
+        'Keep plastic sheeting and duct tape in your kit.',
+        'Sign up for local emergency alerts.',
+      ],
+      es:[
+        'Sepa qué riesgos industriales o de transporte existen cerca de usted.',
+        'Identifique una habitación interior con pocas ventanas para refugiarse en el lugar.',
+        'Tenga plástico y cinta adhesiva en su kit.',
+        'Regístrese a las alertas locales de emergencia.',
+      ],
+    },
+    during:{
+      en:[
+        'If told to evacuate, go. Take only essentials.',
+        'If told to shelter in place: go inside, close all windows and doors, turn off HVAC and fans, go to your interior room, seal gaps with tape and plastic sheeting, listen to the radio.',
+        'If you were outside in the plume: remove outer clothing, seal in a bag, wash exposed skin with soap and lots of water.',
+        'Do not eat, drink, or smoke until cleared.',
+      ],
+      es:[
+        'Si le indican evacuar, hágalo. Lleve solo lo esencial.',
+        'Si le indican refugiarse en el lugar: entre a la casa, cierre todas las ventanas y puertas, apague aire acondicionado y ventiladores, vaya a su habitación interior, selle las rendijas con cinta y plástico, escuche la radio.',
+        'Si estuvo afuera en la nube: quítese la ropa exterior, séllela en una bolsa, lávese la piel expuesta con jabón y mucha agua.',
+        'No coma, beba ni fume hasta que se dé el visto bueno.',
+      ],
+    },
+    after:{
+      en:[
+        'Follow official instructions on when it is safe to leave shelter or return.',
+        'Do not return home until authorities say so.',
+        'Ventilate the home fully when safe.',
+      ],
+      es:[
+        'Siga las instrucciones oficiales sobre cuándo es seguro salir del refugio o regresar.',
+        'No regrese a casa hasta que las autoridades lo indiquen.',
+        'Ventile bien la casa cuando sea seguro.',
+      ],
+    },
+  },
+  {
+    id:'active', icon:'🛡️',
+    label:{ en:'Active threat', es:'Amenaza activa' },
+    summary:{
+      en:'Run, Hide, Fight — in that order, based on the situation.',
+      es:'Correr, Esconderse, Luchar — en ese orden, según la situación.'
+    },
+    before:{
+      en:[
+        'Know the exits of the places you spend time.',
+        'Think through where you would hide in a familiar building.',
+        'Know how to lock or barricade doors.',
+      ],
+      es:[
+        'Conozca las salidas de los lugares donde pasa tiempo.',
+        'Piense dónde se escondería en los edificios que frecuenta.',
+        'Sepa cómo cerrar con llave o bloquear puertas.',
+      ],
+    },
+    during:{
+      en:[
+        'RUN if a safe escape path is available. Leave belongings behind. Keep hands visible when you encounter police. Help others escape if possible, but do not delay.',
+        'HIDE if you cannot escape. Get out of view. Lock and barricade the door. Turn off lights. Silence phones (not just vibrate). Spread out. Stay calm and quiet.',
+        'FIGHT only as a last resort, when your life is in immediate danger. Commit fully, act as aggressively as possible, use improvised weapons, and act as a group if possible.',
+        'When calling 911: give location first, then what is happening, then numbers of people and attackers, descriptions, weapons.',
+        'When police arrive: keep hands visible, fingers spread, do not grab or point, follow instructions exactly.',
+      ],
+      es:[
+        'CORRA si hay una ruta segura de escape. Deje sus cosas. Mantenga las manos visibles cuando vea a la policía. Ayude a otros a escapar si puede, pero no se retrase.',
+        'ESCÓNDASE si no puede escapar. Salga de la vista. Cierre con llave y bloquee la puerta. Apague las luces. Silencie los teléfonos (no solo vibrador). Sepárense entre sí. Mantenga la calma y el silencio.',
+        'LUCHE solo como último recurso, cuando su vida esté en peligro inmediato. Comprométase al máximo, actúe con toda agresividad, use objetos como arma improvisada, y en grupo si es posible.',
+        'Al llamar al 911: diga primero la ubicación, luego qué está pasando, luego cuántas personas y atacantes hay, descripciones y armas.',
+        'Cuando llegue la policía: mantenga las manos visibles con los dedos extendidos, no sujete ni apunte nada, siga sus instrucciones al pie de la letra.',
+      ],
+    },
+    after:{
+      en:[
+        'Expect emotional aftershocks. Get support. Talk to people you trust.',
+        'Follow up with mental health care if symptoms persist.',
+      ],
+      es:[
+        'Espere réplicas emocionales. Busque apoyo. Hable con personas de confianza.',
+        'Dé seguimiento con atención de salud mental si los síntomas continúan.',
+      ],
+    },
+  },
+];
+
+VIEWS.scenarios = (root) => {
+  const hazards = state.profile.hazards;
+  const relevant = hazards.length ? SCENARIOS.filter(s => hazards.includes(s.id)) : [];
+  const other    = hazards.length ? SCENARIOS.filter(s => !hazards.includes(s.id)) : SCENARIOS;
+
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('Scenario guides','Guías por escenario')}</h2>
+      <p class="sub">${t('Detailed guidance for before, during, and after each hazard. Summarized from FEMA, the American Red Cross, and the CDC.','Guía detallada para antes, durante y después de cada riesgo. Resumido de FEMA, la Cruz Roja Americana y el CDC.')}</p>
+      ${!hazards.length ? `<div class="alert"><div class="i">💡</div><div>${t('Select your local hazards in the','Seleccione los riesgos de su zona en la pestaña')} <a href="#" data-nav="profile">${t('Household','Hogar')}</a> ${t('tab to surface them here.','para destacarlos aquí.')}</div></div>` : ''}
+    </div>
+
+    ${relevant.length ? `
+      <div class="card">
+        <h3 style="margin-top:0">${t('For your area','Para su zona')}</h3>
+        <div id="rel-list"></div>
+      </div>` : ''}
+
+    <div class="card">
+      <h3 style="margin-top:0">${hazards.length ? t('All other scenarios','Otros escenarios') : t('All scenarios','Todos los escenarios')}</h3>
+      <div id="other-list"></div>
+    </div>
+  `;
+
+  const render = (host, list) => {
+    list.forEach(s => {
+      const d = document.createElement('details');
+      d.className = 'acc';
+      d.innerHTML = `
+        <summary>${s.icon} ${escapeHtml(pick(s.label))}</summary>
+        <div class="body">
+          <p style="color:var(--text-dim);margin:4px 0 6px;font-size:14px">${escapeHtml(pick(s.summary))}</p>
+          <div class="phase"><h4>${t('Before','Antes')}</h4><ul>${pick(s.before).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>
+          <div class="phase during"><h4>${t('During','Durante')}</h4><ul>${pick(s.during).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>
+          <div class="phase after"><h4>${t('After','Después')}</h4><ul>${pick(s.after).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>
+        </div>
+      `;
+      host.appendChild(d);
+    });
+  };
+  if (relevant.length) render(document.getElementById('rel-list'), relevant);
+  render(document.getElementById('other-list'), other);
+};
+
+/* ========== FIRST AID ========== */
+const FIRST_AID = [
+  {
+    id:'bleeding', icon:'🩸',
+    label:{ en:'Severe bleeding', es:'Sangrado severo' },
+    steps:{
+      en:[
+        'Call 911.',
+        'Apply firm direct pressure with a clean cloth or gauze. Do NOT remove soaked dressings — add more on top.',
+        'If bleeding is from an arm or leg and does not stop with pressure: apply a tourniquet 2–3 inches above the wound (not over a joint), tighten until bleeding stops.',
+        'Note the time the tourniquet was applied. Write it on the tourniquet or on the person.',
+        'Do not loosen a tourniquet once applied — let EMS manage it.',
+        'If you cannot apply a tourniquet (torso or groin wound): pack the wound tightly with gauze or a clean cloth and maintain direct pressure.',
+        'Keep the person warm, talking, and still. Lay them flat if lightheaded.',
+      ],
+      es:[
+        'Llame al 911.',
+        'Aplique presión directa firme con una tela limpia o gasa. NO retire las gasas empapadas — ponga más encima.',
+        'Si el sangrado es de un brazo o pierna y no se detiene con presión: coloque un torniquete de 5 a 7 cm arriba de la herida (no sobre una articulación) y apriételo hasta que pare el sangrado.',
+        'Anote la hora en que se colocó el torniquete. Escríbala en el torniquete o en la persona.',
+        'No afloje el torniquete una vez colocado — deje que lo maneje el personal de emergencia.',
+        'Si no puede usar torniquete (heridas en torso o ingle): empaque la herida con gasa o tela limpia muy apretado y mantenga presión directa.',
+        'Mantenga a la persona abrigada, hablando y quieta. Acuéstela si se marea.',
+      ],
+    },
+    note:{
+      en:'"Stop the Bleed": a program teaching direct pressure, wound packing, and tourniquet use to laypeople. Take the 90-minute course if you can.',
+      es:'"Stop the Bleed" ("Detener el Sangrado"): un programa que enseña presión directa, empacado de heridas y uso de torniquete al público general. Tome el curso de 90 minutos si puede.',
+    },
+  },
+  {
+    id:'cpr', icon:'❤️',
+    label:{ en:'CPR (adult)', es:'RCP (adulto)' },
+    steps:{
+      en:[
+        'Check for responsiveness: tap and shout. If unresponsive and not breathing (or only gasping): call 911 and get an AED if available.',
+        'Place the heel of one hand on the center of the chest, other hand on top, fingers interlocked.',
+        'Push HARD and FAST: at least 2 inches (5 cm) deep, 100–120 compressions per minute. Let the chest fully recoil between compressions.',
+        'If trained, give 2 rescue breaths after every 30 compressions. If untrained or unwilling: hands-only CPR is effective — keep compressing.',
+        'Use an AED as soon as it arrives. Turn it on and follow voice prompts.',
+        'Do not stop until EMS takes over or the person wakes up.',
+      ],
+      es:[
+        'Verifique si responde: toque y llame en voz alta. Si no responde y no respira (o solo hace respiraciones agónicas): llame al 911 y consiga un DEA si hay uno disponible.',
+        'Coloque el talón de una mano en el centro del pecho, la otra mano encima, con los dedos entrelazados.',
+        'Empuje FUERTE y RÁPIDO: al menos 5 cm de profundidad, 100 a 120 compresiones por minuto. Deje que el pecho suba completamente entre cada compresión.',
+        'Si está entrenado, dé 2 ventilaciones de rescate cada 30 compresiones. Si no está entrenado o no quiere: la RCP solo con las manos es efectiva — siga comprimiendo.',
+        'Use el DEA en cuanto llegue. Enciéndalo y siga las instrucciones de voz.',
+        'No se detenga hasta que llegue el personal de emergencia o la persona despierte.',
+      ],
+    },
+    note:{
+      en:'Children and infants use different compression depth and include more rescue breaths. Take a CPR course.',
+      es:'Niños y bebés requieren otra profundidad de compresión y más ventilaciones de rescate. Tome un curso de RCP.',
+    },
+  },
+  {
+    id:'choking', icon:'😵',
+    label:{ en:'Choking (adult / child over 1)', es:'Atragantamiento (adulto / niño mayor de 1 año)' },
+    steps:{
+      en:[
+        'Ask "Are you choking?" If they can cough forcefully, speak, or breathe: encourage them to keep coughing.',
+        'If they cannot cough, speak, or breathe: act immediately.',
+        'Stand behind them. Give 5 firm back blows between the shoulder blades with the heel of your hand.',
+        'If that fails, give 5 abdominal thrusts (Heimlich): fist just above the navel, thumb side in, other hand over, sharp inward-and-upward thrusts.',
+        'Alternate 5 back blows and 5 abdominal thrusts until the object comes out or they become unresponsive.',
+        'If unresponsive: start CPR, checking the mouth before each set of breaths.',
+        'For pregnant or very large people: use chest thrusts instead of abdominal.',
+        'Infants (<1 year): alternate 5 back blows and 5 chest thrusts, not abdominal.',
+      ],
+      es:[
+        'Pregunte "¿se está atragantando?". Si puede toser con fuerza, hablar o respirar: anímela a seguir tosiendo.',
+        'Si no puede toser, hablar ni respirar: actúe de inmediato.',
+        'Párese detrás. Dé 5 golpes firmes entre los omóplatos con el talón de la mano.',
+        'Si no funciona, dé 5 compresiones abdominales (maniobra de Heimlich): puño justo sobre el ombligo con el pulgar hacia adentro, la otra mano encima, empujes rápidos hacia adentro y arriba.',
+        'Alterne 5 golpes de espalda y 5 compresiones abdominales hasta que salga el objeto o la persona pierda el conocimiento.',
+        'Si pierde el conocimiento: inicie RCP, revisando la boca antes de cada serie de ventilaciones.',
+        'En embarazadas o personas muy grandes: use compresiones en el pecho en vez de abdominales.',
+        'Bebés (<1 año): alterne 5 golpes en la espalda y 5 compresiones en el pecho, no abdominales.',
+      ],
+    },
+  },
+  {
+    id:'burn', icon:'🔥',
+    label:{ en:'Burns', es:'Quemaduras' },
+    steps:{
+      en:[
+        'Cool the burn with cool (not cold) running water for 10–20 minutes. Do not use ice.',
+        'Remove jewelry and tight clothing near the burn before swelling starts. Do not peel off stuck clothing.',
+        'Cover loosely with a clean, dry, non-stick dressing or cling film.',
+        'Do not apply butter, oil, toothpaste, or home remedies.',
+        'Do not pop blisters.',
+        'Take over-the-counter pain reliever as needed.',
+        'Seek medical care for: burns larger than the palm of the hand, burns on face / hands / feet / genitals / major joints, any burn on a child or older adult, electrical burns, chemical burns, burns that look deep or white / leathery.',
+      ],
+      es:[
+        'Enfríe la quemadura con agua corriente fresca (no fría) por 10 a 20 minutos. No use hielo.',
+        'Quite joyas y ropa ajustada cerca de la quemadura antes de que empiece la hinchazón. No despegue la ropa pegada.',
+        'Cubra sin apretar con una gasa limpia, seca y antiadherente, o con papel plástico de cocina.',
+        'No aplique mantequilla, aceite, pasta de dientes ni remedios caseros.',
+        'No reviente las ampollas.',
+        'Tome un analgésico de venta libre si lo necesita.',
+        'Busque atención médica si: la quemadura es más grande que la palma de la mano; es en cara, manos, pies, genitales o articulaciones mayores; es en un niño o adulto mayor; es eléctrica o química; o se ve profunda, blanca o acartonada.',
+      ],
+    },
+  },
+  {
+    id:'sprain', icon:'🦵',
+    label:{ en:'Sprains, strains, fractures', es:'Esguinces, desgarros y fracturas' },
+    steps:{
+      en:[
+        'RICE: Rest, Ice (15–20 min on, wrapped in cloth), Compression (snug bandage, not tight), Elevation.',
+        'Immobilize a suspected fracture with a rigid splint extending above and below the injured joint.',
+        'Do not try to realign an obviously broken bone.',
+        'Seek medical care for: visible deformity, bone piercing skin, inability to bear weight or use the limb, numbness or cold below the injury.',
+        'An open fracture (bone through skin) is an emergency — cover with clean cloth, do not push bone back, call 911.',
+      ],
+      es:[
+        'RICE (en inglés): Reposo, Hielo (15 a 20 min, envuelto en tela), Compresión (vendaje firme pero no apretado), Elevación.',
+        'Inmovilice una fractura sospechada con una férula rígida que pase arriba y abajo de la articulación lesionada.',
+        'No intente recolocar un hueso evidentemente roto.',
+        'Busque atención médica si: hay deformidad visible, hueso sobresaliendo, no puede apoyar o usar la extremidad, o hay entumecimiento o frialdad debajo de la lesión.',
+        'Una fractura abierta (hueso a través de la piel) es una emergencia — cubra con tela limpia, no regrese el hueso, llame al 911.',
+      ],
+    },
+  },
+  {
+    id:'shock', icon:'⚠️',
+    label:{ en:'Shock', es:'Choque (shock)' },
+    steps:{
+      en:[
+        'Recognize: pale, cool, clammy skin; rapid weak pulse; rapid shallow breathing; confusion or weakness; nausea.',
+        'Call 911.',
+        'Lay the person flat and elevate legs 8–12 inches if no head, neck, back, or leg injury is suspected.',
+        'Keep them warm — cover with a blanket.',
+        'Loosen tight clothing.',
+        'Do not give anything to eat or drink.',
+        'Monitor breathing and be ready to start CPR if needed.',
+      ],
+      es:[
+        'Reconózcalo: piel pálida, fría y húmeda; pulso rápido y débil; respiración rápida y superficial; confusión o debilidad; náusea.',
+        'Llame al 911.',
+        'Acueste a la persona y eleve las piernas de 20 a 30 cm si no se sospecha lesión de cabeza, cuello, espalda o pierna.',
+        'Manténgala abrigada — cúbrala con una cobija.',
+        'Afloje la ropa ajustada.',
+        'No le dé nada de comer ni beber.',
+        'Vigile la respiración y esté listo para iniciar RCP si hace falta.',
+      ],
+    },
+  },
+  {
+    id:'heart', icon:'💔',
+    label:{ en:'Heart attack', es:'Ataque cardíaco (infarto)' },
+    steps:{
+      en:[
+        'Recognize: chest pressure or pain (may radiate to jaw, arm, back); shortness of breath; cold sweat; nausea; lightheadedness. Women often have atypical symptoms.',
+        'Call 911 immediately. Time is muscle.',
+        'If the person is not allergic and does not have bleeding risk: give a regular aspirin (325 mg) or 4 baby aspirins (81 mg each) to chew, not swallow whole.',
+        'Help them sit, loosen tight clothing.',
+        'Be ready to start CPR if they become unresponsive.',
+      ],
+      es:[
+        'Reconózcalo: presión o dolor en el pecho (puede irradiar a mandíbula, brazo o espalda); falta de aire; sudor frío; náusea; mareo. En mujeres los síntomas suelen ser atípicos.',
+        'Llame al 911 de inmediato. Cada minuto cuenta.',
+        'Si la persona no es alérgica ni tiene riesgo de sangrado: déle una aspirina normal (325 mg) o 4 aspirinas infantiles (81 mg cada una) para masticar, no tragar entera.',
+        'Ayúdela a sentarse, afloje la ropa ajustada.',
+        'Esté listo para iniciar RCP si pierde el conocimiento.',
+      ],
+    },
+  },
+  {
+    id:'stroke', icon:'🧠',
+    label:{ en:'Stroke', es:'Derrame cerebral (accidente cerebrovascular)' },
+    steps:{
+      en:[
+        'BE FAST: Balance loss, Eye changes, Face droop, Arm weakness, Speech slurred, Time to call 911.',
+        'Note the time symptoms started — treatment windows are narrow.',
+        'Call 911 immediately. Do not drive yourself.',
+        'Do not give food, drink, or medication.',
+        'Keep them calm and still.',
+      ],
+      es:[
+        'Señales (acrónimo "CARA"): Cara caída, Alteración del habla, Repentina debilidad en un brazo, Acuda de inmediato al 911.',
+        'Anote la hora en que empezaron los síntomas — la ventana para tratamiento es corta.',
+        'Llame al 911 de inmediato. No maneje usted mismo.',
+        'No dé comida, bebida ni medicamentos.',
+        'Manténgala tranquila y quieta.',
+      ],
+    },
+  },
+  {
+    id:'allergic', icon:'🐝',
+    label:{ en:'Severe allergic reaction (anaphylaxis)', es:'Reacción alérgica grave (anafilaxia)' },
+    steps:{
+      en:[
+        'Recognize: hives, swelling of face/lips/tongue, difficulty breathing, wheezing, weak pulse, dizziness, vomiting.',
+        'Use epinephrine auto-injector (EpiPen) IMMEDIATELY — outer thigh, can go through clothing, hold 3 seconds.',
+        'Call 911 even if the person seems to improve — a second reaction can follow.',
+        'Have them lie flat with legs raised (or sit if breathing is hard).',
+        'If no improvement in 5 minutes and a second auto-injector is available, give it.',
+      ],
+      es:[
+        'Reconózcala: ronchas, hinchazón de cara, labios o lengua, dificultad para respirar, sibilancias, pulso débil, mareo, vómito.',
+        'Use el autoinyector de epinefrina (EpiPen) DE INMEDIATO — parte lateral del muslo, puede atravesar la ropa, sostenga 3 segundos.',
+        'Llame al 911 aunque la persona parezca mejorar — puede venir una segunda reacción.',
+        'Acuéstela con las piernas elevadas (o siéntela si le cuesta respirar).',
+        'Si no mejora en 5 minutos y hay un segundo autoinyector disponible, aplíquelo.',
+      ],
+    },
+  },
+  {
+    id:'heat', icon:'☀️',
+    label:{ en:'Heat illness', es:'Enfermedad por calor' },
+    steps:{
+      en:[
+        'Heat exhaustion: heavy sweating, weakness, nausea, cool pale skin. Move to shade/AC, lie down, loosen clothing, sip cool water, apply cool wet cloths.',
+        'Heat stroke (EMERGENCY): high body temperature, hot dry or sweaty skin, confusion, loss of consciousness. CALL 911.',
+        'Cool aggressively while waiting: cold water immersion if possible; otherwise wet cloths to neck, armpits, groin; fan vigorously.',
+        'Do not give fluids to an unconscious person.',
+      ],
+      es:[
+        'Agotamiento por calor: sudoración intensa, debilidad, náusea, piel pálida y fría. Lleve a la persona a la sombra o aire acondicionado, acuéstela, afloje la ropa, déle a beber agua fresca en sorbos, aplique paños húmedos.',
+        'Golpe de calor (EMERGENCIA): temperatura corporal alta, piel caliente seca o sudorosa, confusión, pérdida del conocimiento. LLAME AL 911.',
+        'Enfríe agresivamente mientras espera: inmersión en agua fría si es posible; si no, paños húmedos en cuello, axilas e ingles; abanique vigorosamente.',
+        'No dé líquidos a una persona inconsciente.',
+      ],
+    },
+  },
+  {
+    id:'hypothermia', icon:'🥶',
+    label:{ en:'Hypothermia', es:'Hipotermia' },
+    steps:{
+      en:[
+        'Recognize: shivering, confusion, drowsiness, slurred speech, weak pulse, cold skin. Severe: shivering stops, unconscious.',
+        'Move to warm shelter, remove wet clothing, wrap in dry blankets, cover head.',
+        'Warm the core first: chest, neck, head, groin.',
+        'If conscious, give warm sweet non-alcoholic drinks.',
+        'Do NOT rub skin, apply direct heat (hot water, heating pad), or submerge in hot water.',
+        'Call 911 for severe cases. Handle gently — rough movement can trigger cardiac arrest.',
+      ],
+      es:[
+        'Reconózcala: escalofríos, confusión, somnolencia, habla arrastrada, pulso débil, piel fría. Severa: los escalofríos se detienen, pierde el conocimiento.',
+        'Llévela a un lugar cálido, quítele la ropa mojada, envuélvala en cobijas secas, cubra la cabeza.',
+        'Caliente primero el centro del cuerpo: pecho, cuello, cabeza, ingles.',
+        'Si está consciente, déle bebidas calientes azucaradas sin alcohol.',
+        'NO frote la piel, no aplique calor directo (agua caliente, almohadilla térmica) ni la sumerja en agua caliente.',
+        'Llame al 911 en casos severos. Manéjela con suavidad — el movimiento brusco puede causar paro cardíaco.',
+      ],
+    },
+  },
+  {
+    id:'poisoning', icon:'☠️',
+    label:{ en:'Poisoning', es:'Envenenamiento' },
+    steps:{
+      en:[
+        'US: call Poison Control at 1-800-222-1222. Keep it saved in your phone.',
+        'For unconscious or not breathing: call 911 first.',
+        'Do not induce vomiting unless told to by poison control.',
+        'Save packaging of whatever was ingested to show responders.',
+        'Carbon monoxide: get into fresh air immediately, call 911.',
+      ],
+      es:[
+        'En EE. UU.: llame a Control de Envenenamientos al 1-800-222-1222. Guárdelo en su teléfono.',
+        'Si la persona está inconsciente o no respira: llame primero al 911.',
+        'No provoque el vómito salvo que se lo indiquen desde Control de Envenenamientos.',
+        'Guarde el envase de lo que se ingirió para mostrarlo al personal de emergencia.',
+        'Monóxido de carbono: salga al aire libre de inmediato, llame al 911.',
+      ],
+    },
+  },
+  {
+    id:'seizure', icon:'⚡',
+    label:{ en:'Seizure', es:'Convulsiones' },
+    steps:{
+      en:[
+        'Stay with the person. Time the seizure.',
+        'Move hazards away. Cushion the head. Turn them on their side if possible.',
+        'Do NOT hold them down. Do NOT put anything in their mouth.',
+        'Most seizures stop within a few minutes. Call 911 if: seizure lasts longer than 5 minutes, person does not wake up, there is injury, another seizure follows, the person is pregnant, or this is their first seizure.',
+        'Stay with them until they are fully alert.',
+      ],
+      es:[
+        'Quédese con la persona. Tome el tiempo de la convulsión.',
+        'Aleje los objetos peligrosos. Acojine la cabeza. Colóquela de lado si puede.',
+        'NO la sujete a la fuerza. NO le ponga nada en la boca.',
+        'La mayoría de las convulsiones paran en unos minutos. Llame al 911 si: dura más de 5 minutos, la persona no despierta, hay lesiones, se repite otra convulsión, está embarazada, o es su primera convulsión.',
+        'Quédese con ella hasta que esté completamente alerta.',
+      ],
+    },
+  },
+];
+
+VIEWS.firstaid = (root) => {
+  const KIT_CONTENTS = [
+    { en:'Adhesive bandages (assorted sizes)', es:'Curitas adhesivas (varios tamaños)' },
+    { en:'Sterile gauze pads (2x2, 4x4)', es:'Gasas estériles (5x5, 10x10 cm)' },
+    { en:'Roller gauze + elastic wrap (ACE)', es:'Gasa en rollo + venda elástica' },
+    { en:'Medical tape', es:'Cinta adhesiva médica' },
+    { en:'Antibiotic ointment', es:'Pomada antibiótica' },
+    { en:'Antiseptic wipes (alcohol or benzalkonium)', es:'Toallitas antisépticas (alcohol o benzalconio)' },
+    { en:'Hydrocortisone cream', es:'Crema de hidrocortisona' },
+    { en:'Over-the-counter pain relievers (ibuprofen, acetaminophen, aspirin)', es:'Analgésicos de venta libre (ibuprofeno, paracetamol, aspirina)' },
+    { en:'Antihistamine (diphenhydramine / Benadryl)', es:'Antihistamínico (difenhidramina / Benadryl)' },
+    { en:'Anti-diarrheal', es:'Antidiarreico' },
+    { en:'Oral rehydration salts', es:'Sales de rehidratación oral' },
+    { en:'Tweezers, scissors, safety pins', es:'Pinzas, tijeras, imperdibles' },
+    { en:'Thermometer (non-mercury)', es:'Termómetro (sin mercurio)' },
+    { en:'Disposable gloves (nitrile)', es:'Guantes desechables (nitrilo)' },
+    { en:'CPR barrier mask', es:'Mascarilla de barrera para RCP' },
+    { en:'Instant cold pack', es:'Compresa fría instantánea' },
+    { en:'Triangular bandage (can double as sling)', es:'Venda triangular (sirve como cabestrillo)' },
+    { en:'Tourniquet (CAT or SOF-T preferred)', es:'Torniquete (preferible CAT o SOF-T)' },
+    { en:'Hemostatic gauze (QuikClot) for severe bleeding', es:'Gasa hemostática (QuikClot) para sangrado severo' },
+    { en:'Emergency blanket (mylar)', es:'Manta térmica de emergencia' },
+    { en:'Burn gel / hydrogel dressing', es:'Gel para quemaduras / apósito de hidrogel' },
+    { en:'Eye wash / saline', es:'Lava-ojos / solución salina' },
+    { en:'First aid manual', es:'Manual de primeros auxilios' },
+    { en:'Prescription meds for everyone in the household (rotate)', es:'Medicamentos recetados para toda la familia (rotar)' },
+    { en:'Epinephrine auto-injector if anyone has severe allergies', es:'Autoinyector de epinefrina si alguien tiene alergias severas' },
+  ];
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('First aid quick reference','Referencia rápida de primeros auxilios')}</h2>
+      <p class="sub">${t('Summaries from the 2024 AHA/Red Cross First Aid Guidelines and "Stop the Bleed."','Resumido de las Guías de Primeros Auxilios AHA/Cruz Roja 2024 y "Stop the Bleed".')} <b>${t('Not a replacement for training.','No reemplaza la capacitación.')}</b> ${t('Take a hands-on CPR + first aid course. These notes exist so you can glance at them under stress.','Tome un curso presencial de RCP y primeros auxilios. Estas notas existen para que pueda consultarlas bajo presión.')}</p>
+      <div class="alert danger"><div class="i">☎</div><div>${t('If there is any doubt, call 911 (or your local emergency number). Do not delay care to consult this screen.','Ante cualquier duda, llame al 911 (o al número de emergencia local). No retrase la atención para consultar esta pantalla.')}</div></div>
+      <div id="fa-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>${t('First-aid kit contents','Contenido del botiquín')}</h2>
+      <p class="sub">${t('A complete household kit. Smaller versions live in go-bags and cars.','Un botiquín completo para el hogar. Versiones más pequeñas van en las mochilas y en el auto.')}</p>
+      <ul class="list">
+        ${KIT_CONTENTS.map(i => `<li>${escapeHtml(pick(i))}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+  const host = document.getElementById('fa-list');
+  FIRST_AID.forEach(f => {
+    const d = document.createElement('details');
+    d.className = 'acc';
+    d.innerHTML = `
+      <summary>${f.icon} ${escapeHtml(pick(f.label))}</summary>
+      <div class="body">
+        <ol style="padding-left:20px;margin:8px 0">
+          ${pick(f.steps).map(s=>`<li style="margin:4px 0;line-height:1.55">${escapeHtml(s)}</li>`).join('')}
+        </ol>
+        ${f.note?`<p style="color:var(--text-dim);font-size:13px;border-top:1px solid var(--border);padding-top:10px;margin-top:10px"><b>${t('Note:','Nota:')}</b> ${escapeHtml(pick(f.note))}</p>`:''}
+      </div>
+    `;
+    host.appendChild(d);
+  });
+};
+
+/* ========== RESOURCES ========== */
+VIEWS.resources = (root) => {
+  root.innerHTML = `
+    <div class="card">
+      <h2>${t('Official resources','Recursos oficiales')}</h2>
+      <p class="sub">${t('When online, these are the authoritative sources. Save key ones to bookmarks. In a real emergency, always follow local official guidance first.','Cuando tenga conexión, estas son las fuentes oficiales. Guarde las principales en sus marcadores. En una emergencia real, siga primero la guía oficial local.')}</p>
+
+      <h3>${t('United States','Estados Unidos')}</h3>
+      <ul class="list">
+        <li><a href="https://www.ready.gov" target="_blank" rel="noopener">ready.gov</a> — ${t("FEMA's national preparedness campaign.",'Campaña nacional de preparación de FEMA.')} <a href="https://www.ready.gov/es" target="_blank" rel="noopener">(español)</a></li>
+        <li><a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies.html" target="_blank" rel="noopener">redcross.org/prepare</a> — ${t('American Red Cross preparedness.','Preparación de la Cruz Roja Americana.')} <a href="https://www.cruzrojaamericana.org" target="_blank" rel="noopener">(español)</a></li>
+        <li><a href="https://www.cdc.gov/disasters/" target="_blank" rel="noopener">cdc.gov/disasters</a> — ${t('CDC hazards + health guidance.','CDC: riesgos y guía de salud.')}</li>
+        <li><a href="https://www.weather.gov" target="_blank" rel="noopener">weather.gov</a> — ${t('National Weather Service alerts and forecasts.','Servicio Meteorológico Nacional: alertas y pronósticos.')}</li>
+        <li><a href="https://www.nhc.noaa.gov" target="_blank" rel="noopener">nhc.noaa.gov</a> — ${t('National Hurricane Center.','Centro Nacional de Huracanes.')}</li>
+        <li><a href="https://earthquake.usgs.gov" target="_blank" rel="noopener">earthquake.usgs.gov</a> — ${t('USGS earthquake information.','Información sísmica del USGS.')}</li>
+        <li><a href="https://www.shakeout.org" target="_blank" rel="noopener">shakeout.org</a> — ${t('Great ShakeOut earthquake drills.','Simulacros de terremoto Great ShakeOut.')}</li>
+        <li><a href="https://www.stopthebleed.org" target="_blank" rel="noopener">stopthebleed.org</a> — ${t('Bleeding control training.','Capacitación en control de hemorragias.')}</li>
+        <li><a href="https://www.airnow.gov" target="_blank" rel="noopener">airnow.gov</a> — ${t('Air quality for wildfire smoke.','Calidad del aire por humo de incendios.')}</li>
+      </ul>
+
+      <h3>${t('International','Internacional')}</h3>
+      <ul class="list">
+        <li><a href="https://www.ifrc.org" target="_blank" rel="noopener">ifrc.org</a> — ${t('International Federation of Red Cross and Red Crescent.','Federación Internacional de la Cruz Roja y la Media Luna Roja.')}</li>
+        <li><a href="https://www.who.int/emergencies" target="_blank" rel="noopener">who.int/emergencies</a> — ${t('World Health Organization.','Organización Mundial de la Salud.')}</li>
+        <li><a href="https://www.undrr.org" target="_blank" rel="noopener">undrr.org</a> — ${t('UN Office for Disaster Risk Reduction.','Oficina de la ONU para la Reducción del Riesgo de Desastres.')}</li>
+      </ul>
+
+      <h3>${t('Emergency numbers','Números de emergencia')}</h3>
+      <ul class="list">
+        <li>${t('US / Canada','EE. UU. / Canadá')}: <b>911</b></li>
+        <li>${t('EU','UE')}: <b>112</b></li>
+        <li>${t('UK','Reino Unido')}: <b>999</b> ${t('or','o')} <b>112</b></li>
+        <li>${t('AU','Australia')}: <b>000</b></li>
+        <li>${t('Mexico','México')}: <b>911</b></li>
+        <li>${t('US Poison Control','Control de Envenenamientos EE. UU.')}: <b>1-800-222-1222</b></li>
+        <li>${t('US 988 Suicide & Crisis Lifeline','Línea de Crisis y Suicidio EE. UU. 988')}: <b>988</b> (${t('call or text','llamar o mensaje')})</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>${t('About Ready','Acerca de Ready')}</h2>
+      <p>${t('Ready is a local-first, offline-capable web app. It was built as an open, free tool to help households make and keep an emergency plan without depending on the network or trusting their data to a company.','Ready es una aplicación web local y capaz de funcionar sin conexión. Fue creada como una herramienta libre y gratuita para ayudar a las familias a hacer y mantener un plan de emergencia sin depender de la red ni confiar sus datos a ninguna empresa.')}</p>
+      <p><b>${t('Your data stays on this device.','Sus datos se quedan en este dispositivo.')}</b> ${t('Ready has no server, no analytics, no account, no telemetry. The encrypted vault uses AES-GCM with a PBKDF2-derived key (600,000 iterations). All the code is visible — view the page source.','Ready no tiene servidor, ni analíticas, ni cuenta, ni telemetría. La bóveda cifrada usa AES-GCM con una clave derivada con PBKDF2 (600,000 iteraciones). Todo el código es visible — vea el código fuente de la página.')}</p>
+      <p>${t('Install Ready to your home screen for instant, offline access. On iOS: Safari → Share → Add to Home Screen. On Android: Chrome menu → Install app.','Instale Ready en su pantalla de inicio para acceso instantáneo sin conexión. En iOS: Safari → Compartir → Agregar a pantalla de inicio. En Android: menú de Chrome → Instalar aplicación.')}</p>
+      <p style="color:var(--text-dim);font-size:13px">${t('Guidance summarized from FEMA Ready.gov, the American Red Cross, the American Heart Association 2024 First Aid Guidelines, the ACS Stop the Bleed program, and the CDC. This is a reference. It is not medical, legal, or professional advice. In an emergency, follow official instructions and call local emergency services.','Guía resumida de FEMA Ready.gov, la Cruz Roja Americana, las Guías de Primeros Auxilios 2024 de la American Heart Association, el programa Stop the Bleed del ACS, y el CDC. Esto es una referencia. No es consejo médico, legal ni profesional. En una emergencia, siga las instrucciones oficiales y llame a los servicios de emergencia locales.')}</p>
+    </div>
+
+    <div class="card">
+      <h2>${t('Data management','Administración de datos')}</h2>
+      <p class="sub">${t('Export your plan to a JSON file as a backup. Import on another device. Reset clears everything on this device.','Exporte su plan a un archivo JSON como respaldo. Impórtelo en otro dispositivo. Restablecer borra todo en este dispositivo.')}</p>
+      <div class="btns">
+        <button class="btn" id="exp-2">${t('Export JSON','Exportar JSON')}</button>
+        <button class="btn" id="imp-2">${t('Import JSON','Importar JSON')}</button>
+        <button class="btn danger" id="reset-2">${t('Reset all data','Borrar todos los datos')}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('exp-2').onclick = exportData;
+  document.getElementById('imp-2').onclick = importData;
+  document.getElementById('reset-2').onclick = () => {
+    if (!confirm(t('Erase ALL Ready data on this device? This cannot be undone.','¿Borrar TODOS los datos de Ready en este dispositivo? No se puede deshacer.'))) return;
+    localStorage.removeItem(STORAGE_KEY); state = load(); save(); nav('home'); toast(t('Reset complete','Borrado completo'));
+  };
+};
+
+VIEWS.about = VIEWS.resources;
+VIEWS.privacy = VIEWS.resources;
+
+/* ---------- Print: assemble a clean Family Emergency Plan, regardless of tab ---------- */
+function assemblePrintable(){
+  const p  = state.profile;
+  const pl = state.plan;
+  const today = new Date().toLocaleDateString(LANG === 'es' ? 'es' : undefined, { year:'numeric', month:'long', day:'numeric' });
+
+  const people = p.household || [];
+  const pets   = p.pets || [];
+  const hazardObjs = (p.hazards||[]).map(id => HAZARDS.find(h=>h.id===id)).filter(Boolean);
+
+  const peopleTable = people.length
+    ? `<table><tr><th>${t('Name','Nombre')}</th><th>${t('Age','Edad')}</th><th>${t('Blood','Sangre')}</th><th>${t('Allergies','Alergias')}</th><th>${t('Medications','Medicamentos')}</th><th>${t('Notes','Notas')}</th></tr>
+       ${people.map(x=>`<tr>
+         <td><b>${escapeHtml(x.name||'')}</b></td>
+         <td>${escapeHtml(x.age||'')}</td>
+         <td>${escapeHtml(x.blood||'')}</td>
+         <td>${escapeHtml(x.allergies||'')}</td>
+         <td>${escapeHtml((x.meds||[]).join(', '))}</td>
+         <td>${escapeHtml(x.notes||'')}</td>
+       </tr>`).join('')}</table>`
+    : `<p class="muted">${t('No household members recorded.','Sin miembros del hogar registrados.')}</p>`;
+
+  const petsTable = pets.length
+    ? `<table><tr><th>${t('Name','Nombre')}</th><th>${t('Species','Especie')}</th><th>${t('Weight','Peso')}</th><th>${t('Notes','Notas')}</th></tr>
+       ${pets.map(x=>`<tr>
+         <td><b>${escapeHtml(x.name||'')}</b></td>
+         <td>${escapeHtml(x.species||'')}</td>
+         <td>${escapeHtml(x.weight||'')}</td>
+         <td>${escapeHtml(x.notes||'')}</td>
+       </tr>`).join('')}</table>`
+    : `<p class="muted">${t('No pets recorded.','Sin mascotas registradas.')}</p>`;
+
+  const wallet = (x) => `
+    <div class="pcard">
+      <div class="pname">${escapeHtml(x.name||'—')}</div>
+      ${x.age      ? `<div class="prow"><b>${t('Age','Edad')}</b><span>${escapeHtml(x.age)}</span></div>`:''}
+      ${x.blood    ? `<div class="prow"><b>${t('Blood','Sangre')}</b><span>${escapeHtml(x.blood)}</span></div>`:''}
+      ${x.allergies? `<div class="prow"><b>${t('Allergies','Alergias')}</b><span>${escapeHtml(x.allergies)}</span></div>`:''}
+      ${x.meds?.length ? `<div class="prow"><b>${t('Medications','Medicamentos')}</b><span>${escapeHtml(x.meds.join(', '))}</span></div>`:''}
+      ${x.notes    ? `<div class="prow"><b>${t('Notes','Notas')}</b><span>${escapeHtml(x.notes)}</span></div>`:''}
+      <div class="prow"><b>${t('Out-of-area contact','Contacto fuera del área')}</b><span>${escapeHtml(pl.outOfArea.name||'—')} · ${escapeHtml(pl.outOfArea.phone||'—')}</span></div>
+      ${pl.localMeet    ? `<div class="prow"><b>${t('Meet (local)','Reunión (local)')}</b><span>${escapeHtml(pl.localMeet)}</span></div>`:''}
+      ${pl.regionalMeet ? `<div class="prow"><b>${t('Meet (far)','Reunión (lejos)')}</b><span>${escapeHtml(pl.regionalMeet)}</span></div>`:''}
+      <div class="prow"><b>${t('Emergency','Emergencia')}</b><span>911 (US/MX) · 112 (EU) · 999 (UK) · 000 (AU)</span></div>
+    </div>`;
+
+  const walletGrid = people.length
+    ? `<div class="cards">${people.map(wallet).join('')}</div>`
+    : `<p class="muted">${t('Add household members in the Ready app to generate individual wallet cards.','Agregue miembros del hogar en la app Ready para generar tarjetas individuales.')}</p>`;
+
+  // Context-appropriate quick-action scenarios — show only selected ones; fall back to the big three.
+  const pickedScenarios = hazardObjs.length
+    ? SCENARIOS.filter(s => p.hazards.includes(s.id))
+    : SCENARIOS.filter(s => ['earthquake','wildfire','blackout'].includes(s.id));
+  const scenarioBlock = pickedScenarios.slice(0, 4).map(s => `
+    <div class="box">
+      <h3>${s.icon} ${escapeHtml(pick(s.label))} — ${t('what to do','qué hacer')}</h3>
+      <p class="muted" style="margin:0 0 4pt">${escapeHtml(pick(s.summary))}</p>
+      <b>${t('During:','Durante:')}</b>
+      <ol>${pick(s.during).slice(0,6).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol>
+    </div>
+  `).join('');
+
+  const fa = ['bleeding','cpr','choking','burn'].map(id => FIRST_AID.find(f=>f.id===id)).filter(Boolean);
+  const faBlock = fa.map(f => `
+    <div class="box">
+      <h3>${f.icon} ${escapeHtml(pick(f.label))}</h3>
+      <ol>${pick(f.steps).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol>
+    </div>
+  `).join('');
+
+  document.getElementById('print-root').innerHTML = `
+    <div class="header">
+      <h1>${t('Family Emergency Plan','Plan Familiar de Emergencia')}</h1>
+      <div class="sub">${t('Prepared','Elaborado')} ${today}${p.location.region?' · '+escapeHtml(p.location.region):''} · Ready (${t('offline-first preparedness','preparación sin conexión')})</div>
+    </div>
+
+    <h2>${t('Household','Hogar')}</h2>
+    ${peopleTable}
+
+    ${pets.length ? `<h2>${t('Pets','Mascotas')}</h2>${petsTable}`:''}
+
+    <h2>${t('Home','Vivienda')}</h2>
+    <table>
+      <tr><td style="width:25%"><b>${t('Type','Tipo')}</b></td><td>${escapeHtml(p.location.type||'—')}</td></tr>
+      <tr><td><b>${t('Location','Ubicación')}</b></td><td>${escapeHtml(p.location.region||'—')}${p.location.floor?' · '+escapeHtml(p.location.floor):''}</td></tr>
+      <tr><td><b>${t('Notes','Notas')}</b></td><td>${escapeHtml(p.location.notes||'—')}</td></tr>
+      <tr><td><b>${t('Local hazards','Riesgos locales')}</b></td><td>${hazardObjs.length?hazardObjs.map(h=>pick(h)).join(', '):'—'}</td></tr>
+    </table>
+
+    <h2>${t('Communication plan','Plan de comunicación')}</h2>
+    <table>
+      <tr><td style="width:25%"><b>${t('Out-of-area contact','Contacto fuera del área')}</b></td><td>${escapeHtml(pl.outOfArea.name||'—')}</td></tr>
+      <tr><td><b>${t('Phone','Teléfono')}</b></td><td>${escapeHtml(pl.outOfArea.phone||'—')}</td></tr>
+      <tr><td><b>${t('Email / alternate','Correo / alternativo')}</b></td><td>${escapeHtml(pl.outOfArea.email||'—')}</td></tr>
+      <tr><td><b>${t('Meet near home','Reunión cerca de casa')}</b></td><td>${escapeHtml(pl.localMeet||'—')}</td></tr>
+      <tr><td><b>${t('Meet regionally','Reunión regional')}</b></td><td>${escapeHtml(pl.regionalMeet||'—')}</td></tr>
+      <tr><td><b>${t('Notes','Notas')}</b></td><td>${escapeHtml(pl.notes||'—')}</td></tr>
+    </table>
+    <p class="muted" style="margin-top:4pt">${t('In a real event: text first, call second. Check in with the out-of-area contact — long-distance lines often recover before local.','En un evento real: primero mensajes de texto, después llamadas. Repórtese con el contacto fuera del área — las líneas de larga distancia suelen restablecerse antes que las locales.')}</p>
+
+    <div class="break"></div>
+
+    <h2>${t('Wallet cards — one per person','Tarjetas de bolsillo — una por persona')}</h2>
+    <p class="muted">${t('Cut these out and keep one in every wallet, backpack, and school bag. Phones die; paper does not.','Recórtelas y guarde una en cada cartera, mochila y bolsa escolar. Los teléfonos se quedan sin batería; el papel no.')}</p>
+    ${walletGrid}
+
+    <div class="break"></div>
+
+    <h2>${t('What to do during','Qué hacer durante')} ${hazardObjs.length?t('your local hazards','los riesgos de su zona'):t('common emergencies','emergencias comunes')}</h2>
+    ${scenarioBlock || `<p class="muted">${t('Select local hazards in the Household tab to get tailored guidance.','Seleccione los riesgos locales en la pestaña Hogar para obtener una guía personalizada.')}</p>`}
+
+    <div class="break"></div>
+
+    <h2>${t('First aid — critical protocols','Primeros auxilios — protocolos críticos')}</h2>
+    ${faBlock}
+    <p class="muted">${t('Summaries from the 2024 AHA/Red Cross First Aid Guidelines and "Stop the Bleed." Not a substitute for training. Take a hands-on CPR + first aid course.','Resumido de las Guías de Primeros Auxilios AHA/Cruz Roja 2024 y "Stop the Bleed". No sustituye la capacitación. Tome un curso presencial de RCP y primeros auxilios.')}</p>
+
+    <h2>${t('Key phone numbers','Teléfonos clave')}</h2>
+    <table>
+      <tr><td><b>${t('Emergency (US/Canada)','Emergencia (EE. UU./Canadá)')}</b></td><td>911</td><td><b>${t('EU','UE')}</b></td><td>112</td></tr>
+      <tr><td><b>${t('Mexico','México')}</b></td><td>911</td><td><b>${t('UK','Reino Unido')}</b></td><td>999 / 112</td></tr>
+      <tr><td><b>${t('Australia','Australia')}</b></td><td>000</td><td><b>${t('US Poison Control','Control de Envenenamientos EE. UU.')}</b></td><td>1-800-222-1222</td></tr>
+    </table>
+
+    <p class="muted" style="margin-top:14pt">${t('Generated by Ready — an offline-first preparedness companion. Source data from FEMA Ready.gov, American Red Cross, CDC, and the 2024 AHA/ARC First Aid Guidelines. Review every 6 months.','Generado por Ready — un compañero de preparación que funciona sin conexión. Datos de FEMA Ready.gov, Cruz Roja Americana, CDC, y las Guías de Primeros Auxilios AHA/ARC 2024. Revise cada 6 meses.')}</p>
+  `;
+}
+function printPlan(){
+  assemblePrintable();
+  setTimeout(()=>window.print(), 50);
+}
+
+/* ---------- Export / Import ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ready-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(t('Export ready','Exportación lista'));
+}
+function importData(){
+  const i = document.createElement('input');
+  i.type = 'file';
+  i.accept = 'application/json,.json';
+  i.onchange = () => {
+    const f = i.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        state = deepMerge(structuredClone(defaultState), data);
+        save(); nav(currentTab); toast(t('Imported','Importado'));
+      } catch(e) { toast(t('Invalid file','Archivo inválido')) }
+    };
+    r.readAsText(f);
+  };
+  i.click();
+}
+
+/* ---------- Footer links wiring ---------- */
+document.getElementById('export-btn').onclick = (e) => { e.preventDefault(); exportData(); };
+document.getElementById('import-btn').onclick = (e) => { e.preventDefault(); importData(); };
+document.getElementById('print-btn').onclick  = (e) => { e.preventDefault(); printPlan(); };
+document.getElementById('readiness-pill').onclick = () => nav('home');
+
+/* ---------- Helpers ---------- */
+function escapeHtml(s){
+  return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return escapeHtml(s) }
+
+/* ---------- Language toggle wiring ---------- */
+document.getElementById('lang-en').onclick = () => setLang('en');
+document.getElementById('lang-es').onclick = () => setLang('es');
+
+/* ---------- Boot ---------- */
+updateChrome();
+nav('home');
+updateReadiness();
+
+/* ---------- PWA install ---------- */
+let deferredInstall = null;
+const installBtn = document.getElementById('install-btn');
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  installBtn.style.display = 'flex';
+});
+installBtn.onclick = async () => {
+  if (!deferredInstall) {
+    // iOS Safari + others without the prompt API — show manual instructions.
+    modal(`
+      <h3>${t('Install Ready','Instalar Ready')}</h3>
+      <p style="color:var(--text-dim);line-height:1.6;font-size:14px">
+        ${t('Ready works fully offline once installed. Your data never leaves your device.','Una vez instalado, Ready funciona completamente sin conexión. Sus datos nunca salen del dispositivo.')}
+      </p>
+      <h4 style="margin:14px 0 4px;font-size:13px">iPhone / iPad (Safari)</h4>
+      <ol style="padding-left:20px;color:var(--text-dim);font-size:14px;line-height:1.6">
+        <li>${t('Tap the Share button (square with arrow)','Toque el botón Compartir (cuadro con flecha)')}</li>
+        <li>${t('Scroll down and tap','Baje y toque')} <b>${t('Add to Home Screen','Agregar a pantalla de inicio')}</b></li>
+        <li>${t('Tap','Toque')} <b>${t('Add','Agregar')}</b></li>
+      </ol>
+      <h4 style="margin:14px 0 4px;font-size:13px">Android (Chrome)</h4>
+      <ol style="padding-left:20px;color:var(--text-dim);font-size:14px;line-height:1.6">
+        <li>${t('Tap the three-dot menu','Toque el menú de tres puntos')}</li>
+        <li>${t('Tap','Toque')} <b>${t('Install app','Instalar aplicación')}</b> ${t('or','o')} <b>${t('Add to Home screen','Agregar a pantalla de inicio')}</b></li>
+      </ol>
+      <h4 style="margin:14px 0 4px;font-size:13px">Desktop (Chrome / Edge)</h4>
+      <ol style="padding-left:20px;color:var(--text-dim);font-size:14px;line-height:1.6">
+        <li>${t('Click the install icon in the address bar, or','Haga clic en el icono de instalación en la barra de direcciones, o')}</li>
+        <li>${t('Menu','Menú')} → <b>${t('Install Ready','Instalar Ready')}</b></li>
+      </ol>
+      <div class="btns"><button class="btn primary" onclick="closeModal()">${t('Got it','Entendido')}</button></div>
+    `);
+    return;
+  }
+  deferredInstall.prompt();
+  const { outcome } = await deferredInstall.userChoice;
+  if (outcome === 'accepted') {
+    toast(t('Installing…','Instalando…'));
+    installBtn.style.display = 'none';
+  }
+  deferredInstall = null;
+};
+// Keep button visible on iOS where beforeinstallprompt never fires, but only
+// when running in a browser (not when already installed/standalone).
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+if (isIOS && !isStandalone) installBtn.style.display = 'flex';
+
+/* ---------- Service worker ---------- */
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
